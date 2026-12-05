@@ -1,0 +1,162 @@
+package app.pickset
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.pickset.analysis.FaceBox
+import app.pickset.analysis.PhotoAnalysis
+import app.pickset.data.Day
+import app.pickset.data.Decision
+import app.pickset.data.Photo
+import app.pickset.image.BitmapLoader
+import app.pickset.ui.Background
+import app.pickset.ui.DaysScreen
+import app.pickset.ui.PicksetTheme
+import app.pickset.ui.SetScreen
+import app.pickset.ui.SummaryScreen
+import app.pickset.ui.ZoomMode
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.json.JSONObject
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * Renders the README screenshots with synthetic demo photos (tools/make_demo_images.py).
+ * Run with: ./gradlew recordRoborazziDebug
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w400dp-h860dp-xxhdpi")
+class ScreenshotTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private lateinit var vm: AppViewModel
+    private var nextId = 1L
+    private val faces = JSONObject(resource("faces.json").bufferedReader().readText())
+    private val today = LocalDate.now()
+
+    private lateinit var tripDay: Day
+    private lateinit var yesterday: Day
+    private lateinit var trip: List<Photo>
+
+    @Before
+    fun setUp() {
+        vm = AppViewModel(ApplicationProvider.getApplicationContext())
+        val analyses = mutableMapOf<Long, PhotoAnalysis>()
+
+        trip = (1..5).map { photo("trip_$it.jpg", today, it, analyses) }
+        val lake = listOf(photo("lake_1.jpg", today, 10, analyses), photo("lake_2.jpg", today, 11, analyses))
+        val forestToday = photo("forest.jpg", today, 20, analyses)
+        tripDay = Day(today, trip + lake + forestToday)
+
+        val y = today.minusDays(1)
+        val beach = (0..5).map { photo(if (it % 2 == 0) "beach.jpg" else "lake_1.jpg", y, it, analyses) }
+        yesterday = Day(y, beach)
+
+        val c = today.minusDays(3)
+        val city = (0..3).map { photo("city.jpg", c, it, analyses) }
+        val cityDay = Day(c, city)
+
+        val f = today.minusDays(6)
+        val forestDay = Day(f, listOf(photo("forest.jpg", f, 0, analyses)))
+
+        vm.showDemo(
+            demoDays = listOf(tripDay, yesterday, cityDay, forestDay),
+            demoSets = mapOf(
+                tripDay.date to listOf(trip, lake, listOf(forestToday)),
+                yesterday.date to beach.chunked(2) + listOf(listOf(beach.last())),
+                cityDay.date to city.chunked(2),
+                forestDay.date to listOf(forestDay.photos),
+            ),
+            demoAnalyses = analyses,
+            decisions = buildMap {
+                put(beach[0].id, Decision.PICK)
+                put(beach[1].id, Decision.REJECT)
+                put(beach[2].id, Decision.PICK)
+                put(beach[3].id, Decision.REJECT)
+                city.forEachIndexed { i, p -> put(p.id, if (i % 2 == 0) Decision.PICK else Decision.REJECT) }
+            },
+        )
+    }
+
+    @Test
+    fun days() = capture("days") { DaysScreen(vm) }
+
+    @Test
+    fun setFaceZoom() {
+        vm.showDemoSet(tripDay, 0, setOf(trip[1].id), best = trip[1].id)
+        vm.zoomMode = ZoomMode.FACE
+        vm.zoom = 3f
+        capture("set_face") { SetScreen(vm) }
+    }
+
+    @Test
+    fun setAreaZoom() {
+        vm.showDemoSet(tripDay, 0, setOf(trip[1].id, trip[4].id), best = trip[1].id)
+        vm.zoomMode = ZoomMode.AREA
+        vm.zoom = 5f
+        vm.center = Offset(0.63f, 0.47f)
+        capture("set_area") { SetScreen(vm) }
+    }
+
+    @Test
+    fun setFull() {
+        vm.showDemoSet(tripDay, 0, emptySet(), best = trip[1].id)
+        vm.zoomMode = ZoomMode.FULL
+        capture("set_full") { SetScreen(vm) }
+    }
+
+    @Test
+    fun summary() {
+        vm.showDemoSummary(yesterday)
+        capture("summary") { SummaryScreen(vm, yesterday) }
+    }
+
+    private fun capture(name: String, content: @Composable () -> Unit) {
+        compose.setContent {
+            PicksetTheme {
+                Box(Modifier.fillMaxSize().background(Background)) { content() }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("../docs/screenshots/$name.png")
+    }
+
+    private fun photo(file: String, date: LocalDate, minute: Int, analyses: MutableMap<Long, PhotoAnalysis>): Photo {
+        val id = nextId++
+        val uri = Uri.parse("demo://photo/$id")
+        val full = BitmapFactory.decodeStream(resource(file))
+        BitmapLoader.preload(uri, full, Bitmap.createScaledBitmap(full, 256, 192, true))
+        val boxes = faces.optJSONArray(file)?.let { arr ->
+            (0 until arr.length()).map { i ->
+                val b = arr.getJSONArray(i)
+                FaceBox(b.getDouble(0).toFloat(), b.getDouble(1).toFloat(), b.getDouble(2).toFloat(), b.getDouble(3).toFloat())
+            }
+        }.orEmpty()
+        analyses[id] = PhotoAnalysis(boxes, sharpness = 1f, eyesOpen = null, smile = null)
+        val takenAt = date.atTime(10, minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return Photo(id, uri, takenAt, "image/jpeg", file)
+    }
+
+    private fun resource(name: String) =
+        requireNotNull(javaClass.classLoader?.getResourceAsStream("demo/$name")) { "missing demo/$name" }
+}

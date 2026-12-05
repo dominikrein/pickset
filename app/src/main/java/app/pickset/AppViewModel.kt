@@ -2,6 +2,7 @@ package app.pickset
 
 import android.app.Application
 import android.content.IntentSender
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -314,4 +315,39 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         pendingDelete = emptyList()
     }
 
+
+    /** Fills the state with demo data, used by the screenshot tests. */
+    @VisibleForTesting
+    internal fun showDemo(
+        demoDays: List<Day>,
+        demoSets: Map<LocalDate, List<List<Photo>>>,
+        demoAnalyses: Map<Long, PhotoAnalysis>,
+        decisions: Map<Long, Decision>,
+    ) {
+        days = demoDays
+        demoDays.forEach { daySetIds[it.date] = it.photos.map { p -> p.id } }
+        daySets.putAll(demoSets)
+        analyses.putAll(demoAnalyses)
+        store.set(decisions)
+        storeVersion++
+    }
+
+    /** Opens a set of a demo day without running the analysis, used by the screenshot tests. */
+    @VisibleForTesting
+    internal fun showDemoSet(day: Day, index: Int, selected: Set<Long>, best: Long?) {
+        currentDay = day
+        sets = daySets[day.date].orEmpty()
+        setIndex = index
+        selection = selected
+        bestId = best
+        preparing = null
+        screen = Screen.Review(day)
+    }
+
+    @VisibleForTesting
+    internal fun showDemoSummary(day: Day) {
+        currentDay = day
+        sets = daySets[day.date].orEmpty()
+        screen = Screen.Summary(day)
+    }
 }

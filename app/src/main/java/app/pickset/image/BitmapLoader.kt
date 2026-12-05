@@ -7,6 +7,7 @@ import android.net.Uri
 import android.util.Log
 import android.util.LruCache
 import android.util.Size
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.max
@@ -25,9 +26,8 @@ object BitmapLoader {
     }
 
     suspend fun load(context: Context, uri: Uri, maxSide: Int = FULL_SIDE): Bitmap? =
-        withContext(Dispatchers.IO) {
+        cache.get("full:$uri:$maxSide") ?: withContext(Dispatchers.IO) {
             val key = "full:$uri:$maxSide"
-            cache.get(key)?.let { return@withContext it }
             try {
                 val source = ImageDecoder.createSource(context.contentResolver, uri)
                 val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
@@ -51,9 +51,8 @@ object BitmapLoader {
         }
 
     suspend fun thumbnail(context: Context, uri: Uri, side: Int = 256): Bitmap? =
-        withContext(Dispatchers.IO) {
+        cache.get("thumb:$uri:$side") ?: withContext(Dispatchers.IO) {
             val key = "thumb:$uri:$side"
-            cache.get(key)?.let { return@withContext it }
             try {
                 var bitmap = context.contentResolver.loadThumbnail(uri, Size(side, side), null)
                 if (bitmap.config == Bitmap.Config.HARDWARE) {
@@ -66,4 +65,12 @@ object BitmapLoader {
                 null
             }
         }
+
+    /** Puts decoded images into the cache, used by the screenshot tests. */
+    @VisibleForTesting
+    fun preload(uri: Uri, full: Bitmap, thumb: Bitmap) {
+        cache.put("full:$uri:$FULL_SIDE", full)
+        cache.put("thumb:$uri:256", thumb)
+        cache.put("thumb:$uri:96", thumb)
+    }
 }
