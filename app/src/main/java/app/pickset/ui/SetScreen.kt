@@ -139,11 +139,11 @@ fun SetScreen(vm: AppViewModel) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             OutlinedButton(onClick = vm::skipSet, modifier = Modifier.weight(1f).height(56.dp)) {
-                Text("Überspringen", fontSize = 16.sp, color = Color.White)
+                Text("Überspringen", fontSize = 16.sp, color = TextPrimary)
             }
             if (vm.selection.isEmpty()) {
                 OutlinedButton(onClick = vm::nextSet, modifier = Modifier.weight(1.4f).height(56.dp)) {
-                    Text("Keine behalten", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    Text("Keine behalten", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                 }
             } else {
                 Button(onClick = vm::nextSet, modifier = Modifier.weight(1.4f).height(56.dp)) {
@@ -344,7 +344,7 @@ private fun DrawScope.drawRegion(img: ImageBitmap, rect: RectF, win: Window, bw:
 private fun WarningBadge(warning: Warning) {
     Row(
         Modifier.clip(RoundedCornerShape(50))
-            .background(Background.copy(alpha = 0.82f))
+            .background(OverlayDark)
             .padding(start = 5.dp, end = 7.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -83,7 +83,7 @@ fun Segmented(labels: List<String>, selected: Int, enabled: Boolean = true, onSe
             Box(
                 Modifier.weight(1f)
                     .clip(RoundedCornerShape(50))
-                    .background(if (isSelected) Outline else Color.Transparent)
+                    .background(if (isSelected) SegmentSelected else Color.Transparent)
                     .clickable(enabled = enabled) { onSelect(i) }
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center,
@@ -92,7 +92,7 @@ fun Segmented(labels: List<String>, selected: Int, enabled: Boolean = true, onSe
                     label,
                     color = when {
                         !enabled -> Muted.copy(alpha = 0.4f)
-                        isSelected -> Color.White
+                        isSelected -> TextPrimary
                         else -> Muted
                     },
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,

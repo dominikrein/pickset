@@ -109,6 +109,17 @@ class ScreenshotTest {
     fun days() = capture("days") { DaysScreen(vm) }
 
     @Test
+    fun daysLight() = capture("days_light", dark = false) { DaysScreen(vm) }
+
+    @Test
+    fun setLight() {
+        vm.showDemoSet(tripDay, 0, setOf(trip[1].id), best = trip[1].id)
+        vm.zoomMode = ZoomMode.FACE
+        vm.zoom = 2f
+        capture("set_light", dark = false) { SetScreen(vm) }
+    }
+
+    @Test
     fun setFaceZoom() {
         vm.showDemoSet(tripDay, 0, setOf(trip[1].id), best = trip[1].id)
         vm.zoomMode = ZoomMode.FACE
@@ -138,9 +149,9 @@ class ScreenshotTest {
         capture("summary") { SummaryScreen(vm, yesterday) }
     }
 
-    private fun capture(name: String, content: @Composable () -> Unit) {
+    private fun capture(name: String, dark: Boolean = true, content: @Composable () -> Unit) {
         compose.setContent {
-            PicksetTheme {
+            PicksetTheme(dark = dark) {
                 Box(Modifier.fillMaxSize().background(Background)) { content() }
             }
         }

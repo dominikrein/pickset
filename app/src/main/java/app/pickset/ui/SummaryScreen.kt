@@ -83,7 +83,7 @@ fun SummaryScreen(vm: AppViewModel, day: Day) {
                 },
                 enabled = summary.rejects.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("${summary.rejects.size} aussortierte Fotos löschen", color = Color.White) }
+            ) { Text("${summary.rejects.size} aussortierte Fotos löschen", color = TextPrimary) }
             if (vm.sets.isNotEmpty()) {
                 TextButton(onClick = { vm.openDay(day, fromStart = true) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Sets erneut durchgehen")

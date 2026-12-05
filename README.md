@@ -15,6 +15,7 @@ Android-App, die ähnliche Fotos deiner Galerie zu Sets gruppiert und sie nebene
 - **Warnhinweise:** Vorschaubilder zeigen bei Bedarf „Unscharf“, „Verwackelt“ oder „Augen zu“.
 - **Scharfer Zoom:** Bei starker Vergrößerung wird der sichtbare Ausschnitt direkt aus dem Originalfoto geladen, damit sich Schärfe wirklich vergleichen lässt.
 - **Auswählen:** Antippen wählt aus, „Weiter“ speichert das Set (mit Rückgängig), „Überspringen“ lässt es offen.
+- **Hell und Dunkel:** folgt automatisch der Systemeinstellung.
 - **Aufräumen:** Behaltene Fotos ins Album `Pictures/Pickset` kopieren (inklusive Standortdaten, wenn der Zugriff darauf erlaubt ist), aussortierte löschen (immer mit Bestätigung durch Android).
 
 ## Installation

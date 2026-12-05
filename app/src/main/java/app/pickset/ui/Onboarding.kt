@@ -292,7 +292,7 @@ private fun LocationStep(onDone: () -> Unit) {
         PrimaryButton("Erlauben") { launcher.launch(Manifest.permission.ACCESS_MEDIA_LOCATION) }
         Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text("Überspringen", color = Color.White)
+            Text("Überspringen", color = TextPrimary)
         }
     }
 }
