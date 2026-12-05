@@ -46,23 +46,33 @@ private fun photoPermissions(): Array<String> = when {
     else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
 }
 
-private fun hasPhotoPermission(context: Context) = photoPermissions().any {
-    ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
-}
+private fun isGranted(context: Context, permission: String) =
+    ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+private fun hasPhotoPermission(context: Context) = photoPermissions().any { isGranted(context, it) }
+
+/** Android 14+: the user shared only selected photos. */
+private fun hasPartialAccess(context: Context) = Build.VERSION.SDK_INT >= 34 &&
+    !isGranted(context, Manifest.permission.READ_MEDIA_IMAGES) &&
+    isGranted(context, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
 
 @Composable
 fun App(vm: AppViewModel = viewModel()) {
     val context = LocalContext.current
     var granted by remember { mutableStateOf(hasPhotoPermission(context)) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+    var partial by remember { mutableStateOf(hasPartialAccess(context)) }
+    fun recheck() {
         granted = hasPhotoPermission(context)
+        partial = hasPartialAccess(context)
+        // Reload on every return to the app so new or deleted photos show up.
+        if (granted) vm.refresh()
+    }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        recheck()
     }
     LifecycleResumeEffect(Unit) {
-        granted = hasPhotoPermission(context)
+        recheck()
         onPauseOrDispose { }
-    }
-    LaunchedEffect(granted) {
-        if (granted) vm.refresh()
     }
 
     val snackbar = remember { SnackbarHostState() }
@@ -85,7 +95,10 @@ fun App(vm: AppViewModel = viewModel()) {
                 PermissionScreen { launcher.launch(photoPermissions()) }
             } else {
                 when (val screen = vm.screen) {
-                    Screen.Days -> DaysScreen(vm)
+                    Screen.Days -> DaysScreen(
+                        vm,
+                        onMorePhotos = if (partial) ({ launcher.launch(photoPermissions()) }) else null,
+                    )
                     is Screen.Review -> SetScreen(vm)
                     is Screen.Summary -> SummaryScreen(vm, screen.day)
                 }

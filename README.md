@@ -1,0 +1,60 @@
+# Pickset
+
+Android-App, die ähnliche Fotos deiner Galerie zu Sets gruppiert und sie nebeneinander mit synchronem Zoom vergleicht, damit du schnell die besten behältst. Kostenlos, Open Source und komplett offline: Die App hat keine Internet-Berechtigung, alle Fotos bleiben auf dem Gerät.
+
+## Funktionen
+
+- **Tage und Sets:** Fotos werden nach Aufnahmetag sortiert. Aufnahmen, die kurz nacheinander entstanden sind und sich ähneln, landen im selben Set; Einzelfotos bilden ein eigenes Set. Jeder Tag zeigt Fortschritt und offene Sets.
+- **Synchroner Vergleichszoom:** Alle Fotos eines Sets zeigen immer denselben Zoom.
+  - *Gesicht:* jedes Foto zentriert auf die Gesichter, in der Minikarte lässt sich eine Person antippen
+  - *Ganz:* komplettes Bild
+  - *Bereich:* dieselbe Bildstelle in allen Fotos
+  - Zoomstufen 2×, 3×, 5×; den Ausschnitt wählst du in der Minikarte unten links
+  - Doppeltippen auf ein Foto zoomt alle auf diese Stelle, zwei Finger verschieben und zoomen alle gemeinsam
+- **Tipp:** Schärfe, offene Augen und Lächeln werden auf dem Gerät bewertet (ML Kit), das beste Foto bekommt einen goldenen Rahmen.
+- **Auswählen:** Antippen wählt aus, „Weiter“ speichert das Set (mit Rückgängig), „Überspringen“ lässt es offen.
+- **Aufräumen:** Behaltene Fotos ins Album `Pictures/Pickset` kopieren, aussortierte löschen (immer mit Bestätigung durch Android).
+
+## Installation
+
+Voraussetzung: Android 11 oder neuer, 64-Bit-ARM-Gerät (praktisch alle aktuellen Smartphones).
+
+1. APK bauen (siehe unten) oder aus einem Release laden.
+2. Auf dem Handy öffnen und die Installation aus unbekannten Quellen erlauben.
+3. Beim ersten Start den Zugriff auf Fotos erlauben. Unter Android 14+ kannst du auch nur ausgewählte Fotos freigeben und später über „Mehr freigeben“ erweitern.
+
+## Bauen
+
+Benötigt JDK 17+ und das Android SDK (Platform 35).
+
+```bash
+echo "sdk.dir=$HOME/Android/Sdk" > local.properties   # Pfad zu deinem SDK
+./gradlew assembleRelease
+# APK: app/build/outputs/apk/release/app-release.apk
+```
+
+Das Release-Build ist mit dem Debug-Schlüssel signiert, damit es sich direkt installieren lässt. Für eine Veröffentlichung eigenen Schlüssel in `app/build.gradle.kts` eintragen.
+
+## Projektstruktur
+
+- `app/src/main/java/app/pickset/`
+  - `AppViewModel.kt`: Zustand, Navigation, Entscheidungen, Zoom
+  - `analysis/`: Gesichtserkennung, Schärfe, Bild-Hash, Gruppierung in Sets
+  - `data/`: MediaStore-Zugriff, Album-Export, gespeicherte Entscheidungen
+  - `image/`: Laden und Cachen der Bilder
+  - `ui/`: Compose-Oberfläche (Tage, Set mit Zoom-Panel, Zusammenfassung)
+- `app/src/test/`: Screenshot-Tests (Roborazzi) mit synthetischen Beispielbildern
+- `tools/make_demo_images.py`: erzeugt die Beispielbilder (gezeichnet, keine echten Personen)
+
+## Screenshots neu erzeugen
+
+```bash
+python3 tools/make_demo_images.py      # nur nötig, wenn sich die Beispielbilder ändern sollen
+./gradlew recordRoborazziDebug         # schreibt nach docs/screenshots/
+```
+
+## Lizenz
+
+[Mozilla Public License 2.0](LICENSE). Pickset darf kostenlos genutzt, verändert und weitergegeben werden; Änderungen an den Dateien des Projekts müssen dabei wieder unter der MPL veröffentlicht werden.
+
+Die Gesichtserkennung nutzt [Google ML Kit](https://developers.google.com/ml-kit), das unter den Bedingungen von Google steht.

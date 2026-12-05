@@ -59,7 +59,7 @@ private fun statusText(stats: DayStats?): String = when {
 }
 
 @Composable
-fun DaysScreen(vm: AppViewModel) {
+fun DaysScreen(vm: AppViewModel, onMorePhotos: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize()) {
         Text(
             "Pickset",
@@ -68,6 +68,20 @@ fun DaysScreen(vm: AppViewModel) {
             fontFamily = FontFamily.Serif,
             modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp),
         )
+        if (onMorePhotos != null) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Coral.copy(alpha = 0.16f))
+                    .clickable(onClick = onMorePhotos)
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Nur ausgewählte Fotos freigegeben", modifier = Modifier.weight(1f), fontSize = 14.sp)
+                Text("Mehr freigeben", color = Coral, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
         when {
             vm.loadingDays && vm.days.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                 CircularProgressIndicator(color = Coral)

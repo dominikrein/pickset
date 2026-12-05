@@ -25,10 +25,10 @@ import app.pickset.data.Photo
 import app.pickset.data.PhotoRepository
 import app.pickset.ui.ZoomMode
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
@@ -59,8 +59,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var loadingDays by mutableStateOf(false); private set
     var screen by mutableStateOf<Screen>(Screen.Days); private set
 
-    /** Progress 0..1 while sets of a day are being built, null when done. */
-    var preparing by mutableStateOf<Float?>(null); private set
+    private var loadingSets by mutableStateOf(false)
     var sets by mutableStateOf<List<List<Photo>>>(emptyList()); private set
     var setIndex by mutableIntStateOf(0); private set
     var selection by mutableStateOf<Set<Long>>(emptySet()); private set
@@ -70,8 +69,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Sets per day, built in the background for visible days. */
     private val daySets = mutableStateMapOf<LocalDate, List<List<Photo>>>()
     private val daySetIds = HashMap<LocalDate, List<Long>>()
-    private val pendingDays = mutableSetOf<LocalDate>()
-    private val groupingMutex = Mutex()
+    private val building = HashMap<LocalDate, Deferred<List<List<Photo>>>>()
+    private val buildProgress = mutableStateMapOf<LocalDate, Float>()
 
     // Shared zoom state: every tile of a set shows the same crop.
     var zoomMode by mutableStateOf(ZoomMode.FACE)
@@ -87,6 +86,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var message by mutableStateOf<String?>(null)
 
     private var currentDay: Day? = null
+
+    /** Progress 0..1 while the sets of the opened day are being built, null when ready. */
+    val preparing: Float?
+        get() = if (loadingSets) buildProgress[currentDay?.date] ?: 0f else null
     private var undoEntry: UndoEntry? = null
     private var openJob: Job? = null
     private var analysisJob: Job? = null
@@ -109,35 +112,43 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             if (current[date] != daySetIds[date]) {
                 daySetIds.remove(date)
                 daySets.remove(date)
+                building.remove(date)
             }
         }
     }
 
     /** Starts building the sets of a day in the background, once. */
     fun ensureSets(day: Day) {
-        if (daySets.containsKey(day.date) || !pendingDays.add(day.date)) return
-        viewModelScope.launch {
-            try {
-                buildSets(day)
-            } finally {
-                pendingDays.remove(day.date)
-            }
-        }
+        if (!daySets.containsKey(day.date)) setsAsync(day)
     }
 
-    private suspend fun buildSets(day: Day, onProgress: (Float) -> Unit = {}): List<List<Photo>> =
-        groupingMutex.withLock {
-            daySets[day.date]?.let { return@withLock it }
-            val hashes = HashMap<Long, Long?>()
-            day.photos.forEachIndexed { i, photo ->
-                hashes[photo.id] = analyzer.dHash(photo)
-                onProgress((i + 1f) / day.photos.size)
+    /**
+     * Groups a day into sets. Shared between the background build for the day list and
+     * opening the day, so a day is never hashed twice in parallel.
+     */
+    private fun setsAsync(day: Day): Deferred<List<List<Photo>>> {
+        building[day.date]?.let { return it }
+        val deferred = viewModelScope.async {
+            try {
+                val hashes = HashMap<Long, Long?>()
+                day.photos.forEachIndexed { i, photo ->
+                    hashes[photo.id] = analyzer.dHash(photo)
+                    buildProgress[day.date] = (i + 1f) / day.photos.size
+                }
+                val grouped = withContext(Dispatchers.Default) { groupIntoSets(day.photos, hashes) }
+                daySets[day.date] = grouped
+                daySetIds[day.date] = day.photos.map { it.id }
+                grouped
+            } catch (e: Throwable) {
+                building.remove(day.date)
+                throw e
+            } finally {
+                buildProgress.remove(day.date)
             }
-            val grouped = withContext(Dispatchers.Default) { groupIntoSets(day.photos, hashes) }
-            daySets[day.date] = grouped
-            daySetIds[day.date] = day.photos.map { it.id }
-            grouped
         }
+        building[day.date] = deferred
+        return deferred
+    }
 
     /** Null while the sets of the day are still being built. */
     fun stats(day: Day): DayStats? {
@@ -151,13 +162,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         currentDay = day
         screen = Screen.Review(day)
         sets = emptyList()
-        preparing = 0f
+        loadingSets = true
         analysisJob?.cancel()
         openJob?.cancel()
         openJob = viewModelScope.launch {
-            val grouped = buildSets(day) { preparing = it }
+            val grouped = setsAsync(day).await()
             sets = grouped
-            preparing = null
+            loadingSets = false
             if (grouped.isEmpty()) {
                 screen = Screen.Summary(day)
                 return@launch
@@ -225,7 +236,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun backToDays() {
         openJob?.cancel()
         analysisJob?.cancel()
-        preparing = null
+        loadingSets = false
         screen = Screen.Days
     }
 
@@ -304,7 +315,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 screen = Screen.Days
             } else {
                 currentDay = day
-                sets = buildSets(day)
+                sets = setsAsync(day).await()
                 screen = Screen.Summary(day)
             }
             message = "${deleted.size} Fotos gelöscht"
@@ -340,7 +351,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         setIndex = index
         selection = selected
         bestId = best
-        preparing = null
+        loadingSets = false
         screen = Screen.Review(day)
     }
 
