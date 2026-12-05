@@ -19,7 +19,7 @@ Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
 
 ## Funktionen
 
-- **Albenauswahl:** Beim ersten Start wählst du, welche Alben aussortiert werden (vorausgewählt: Kamera-Ordner unter `DCIM`). Änderbar über „Alben“ in der Tagesübersicht.
+- **Albenauswahl:** Beim ersten Start wählst du, welche Alben aufgeräumt werden (vorausgewählt: Kamera-Ordner unter `DCIM`). Änderbar über „Alben“ in der Tagesübersicht.
 - **Tage und Kollektionen:** Fotos werden nach Aufnahmetag sortiert. Aufnahmen, die kurz nacheinander entstanden sind und sich ähneln, landen in derselben Kollektion. Einzelfotos ohne ähnliche Aufnahme werden übersprungen und bleiben erhalten. Jeder Tag zeigt Fortschritt und offene Kollektionen; Tage ohne Dubletten erscheinen gar nicht erst.
 - **Synchroner Vergleichszoom:** Alle Fotos einer Kollektion zeigen immer denselben Zoom. Die Modi wählst du über Symbole:
   - *Gesicht:* jedes Foto zentriert auf die Gesichter, in der Minikarte lässt sich eine Person antippen
@@ -42,7 +42,7 @@ Voraussetzung: Android 11 oder neuer, 64-Bit-ARM-Gerät (praktisch alle aktuelle
 2. Auf dem Handy öffnen und die Installation aus unbekannten Quellen erlauben.
 3. Beim ersten Start führt eine kurze Einführung durch die App:
    - **Fotozugriff** mit Begründung: zum Finden ähnlicher Bilder. Unter Android 14+ geht auch eine Auswahl, die sich später über „Mehr freigeben“ erweitern lässt.
-   - **Alben:** welche Alben aussortiert werden sollen.
+   - **Alben:** welche Alben aufgeräumt werden sollen.
 
 ## Bauen
 

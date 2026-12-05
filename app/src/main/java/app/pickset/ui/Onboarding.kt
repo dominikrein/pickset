@@ -283,7 +283,7 @@ private fun AlbumsStep(vm: AppViewModel, selection: Set<Long>?, onChange: (Set<L
     LaunchedEffect(Unit) { vm.loadAlbums() }
     BigIcon(PicksetIcons.Album)
     Title("Welche Alben?")
-    Body("Wähle die Alben, die du aussortieren willst. Das lässt sich später in der Tagesübersicht ändern.")
+    Body("Wähle die Alben, die du aufräumen willst. Das lässt sich später in der Tagesübersicht ändern.")
     Spacer(Modifier.height(20.dp))
     when {
         vm.loadingAlbums && vm.albums.isEmpty() -> CircularProgressIndicator(color = Coral)
