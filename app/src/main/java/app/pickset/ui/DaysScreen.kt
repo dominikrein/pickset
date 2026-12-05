@@ -161,14 +161,14 @@ private fun DayCard(vm: AppViewModel, day: Day) {
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Thumbnail(day.photos.last(), Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)))
-        Spacer(Modifier.width(16.dp))
+        Thumbnail(day.photos.last(), Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             // Date and action share the first row so the status below gets the full width.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     dayLabel(day.date),
-                    fontSize = 18.sp,
+                    fontSize = 17.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
@@ -179,9 +179,9 @@ private fun DayCard(vm: AppViewModel, day: Day) {
                         Modifier.clip(RoundedCornerShape(50))
                             .background(Coral.copy(alpha = 0.16f))
                             .clickable { vm.openDay(day, fromStart = done) }
-                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                            .padding(horizontal = 12.dp, vertical = 7.dp),
                     ) {
-                        Text(if (done) "Ansehen" else "Weiterpicken", color = Coral, fontSize = 14.sp)
+                        Text(if (done) "Ansehen" else "Weiterpicken", color = Coral, fontSize = 13.sp)
                     }
                 }
             }
