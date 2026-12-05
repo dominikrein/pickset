@@ -1,0 +1,7 @@
+<resources>
+    <color name="bg">#1E1A18</color>
+    <color name="icon_bg">#F07B63</color>
+    <style name="Theme.Pickset" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>

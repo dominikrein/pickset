@@ -1,0 +1,154 @@
+package app.pickset.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.pickset.AppViewModel
+import app.pickset.DayStats
+import app.pickset.data.Day
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val SHORT_DATE = DateTimeFormatter.ofPattern("d. MMM", Locale.GERMAN)
+private val SHORT_DATE_YEAR = DateTimeFormatter.ofPattern("d. MMM yyyy", Locale.GERMAN)
+
+private fun dayLabel(date: LocalDate): String {
+    val today = LocalDate.now()
+    return when (date) {
+        today -> "Heute · ${SHORT_DATE.format(date)}"
+        today.minusDays(1) -> "Gestern · ${SHORT_DATE.format(date)}"
+        else -> if (date.year == today.year) SHORT_DATE.format(date) else SHORT_DATE_YEAR.format(date)
+    }
+}
+
+private fun statusText(stats: DayStats?): String = when {
+    stats == null -> "Wird sortiert …"
+    stats.openSets == 0 -> "Fertig"
+    stats.singleOpen -> "1 Foto zu prüfen"
+    stats.openSets == 1 -> "Noch 1 Set"
+    else -> "Noch ${stats.openSets} Sets"
+}
+
+@Composable
+fun DaysScreen(vm: AppViewModel) {
+    Column(Modifier.fillMaxSize()) {
+        Text(
+            "Pickset",
+            fontSize = 30.sp,
+            fontWeight = FontWeight.Bold,
+            fontFamily = FontFamily.Serif,
+            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp),
+        )
+        when {
+            vm.loadingDays && vm.days.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+                CircularProgressIndicator(color = Coral)
+            }
+            vm.days.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+                Text("Keine Fotos gefunden", color = Muted)
+            }
+            else -> {
+                val today = LocalDate.now()
+                val (recent, earlier) = vm.days.partition { it.date == today }
+                LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (recent.isNotEmpty()) {
+                        item(key = "h-today") { SectionHeader("HEUTE") }
+                        items(recent, key = { it.date.toEpochDay() }) { DayCard(vm, it) }
+                    }
+                    if (earlier.isNotEmpty()) {
+                        item(key = "h-earlier") { SectionHeader("FRÜHERE TAGE") }
+                        items(earlier, key = { it.date.toEpochDay() }) { DayCard(vm, it) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text,
+        color = Muted,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+    )
+}
+
+@Composable
+private fun DayCard(vm: AppViewModel, day: Day) {
+    LaunchedEffect(day.date, day.photos.size) { vm.ensureSets(day) }
+    val stats = vm.stats(day)
+    val done = stats != null && stats.openSets == 0
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        Modifier.fillMaxWidth()
+            .clip(shape)
+            .background(Panel)
+            .border(1.5.dp, Outline, shape)
+            .clickable { vm.openDay(day) }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Thumbnail(day.photos.last(), Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)))
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(dayLabel(day.date), fontSize = 18.sp)
+            Spacer(Modifier.height(10.dp))
+            LinearProgressIndicator(
+                progress = {
+                    if (stats == null || stats.totalSets == 0) 0f
+                    else (stats.totalSets - stats.openSets).toFloat() / stats.totalSets
+                },
+                modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
+                color = Coral,
+                trackColor = Track,
+                strokeCap = StrokeCap.Round,
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(statusText(stats), color = if (done) Muted else Coral, fontSize = 15.sp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Box(
+            Modifier.clip(RoundedCornerShape(50))
+                .background(Coral.copy(alpha = 0.16f))
+                .clickable { vm.openDay(day, fromStart = done) }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            Text(if (done) "Ansehen" else "Weiterpicken", color = Coral, fontSize = 15.sp)
+        }
+    }
+}

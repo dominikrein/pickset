@@ -1,0 +1,266 @@
+package app.pickset.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.pickset.AppViewModel
+import app.pickset.analysis.FaceBox
+import app.pickset.analysis.PhotoAnalysis
+import app.pickset.data.Photo
+import app.pickset.image.BitmapLoader
+
+@Composable
+fun SetScreen(vm: AppViewModel) {
+    BackHandler { vm.backToDays() }
+    val set = vm.sets.getOrNull(vm.setIndex)
+    val preparing = vm.preparing
+    if (preparing != null || set == null) {
+        PreparingView(preparing ?: 0f, vm::backToDays)
+        return
+    }
+    Column(Modifier.fillMaxSize()) {
+        TopBar(
+            title = "Set ${vm.setIndex + 1}",
+            subtitle = if (set.size == 1) "1 Foto" else "${set.size} Fotos",
+            trailing = "${vm.setIndex + 1} / ${vm.sets.size}",
+            onBack = vm::backToDays,
+        )
+        LinearProgressIndicator(
+            progress = { (vm.setIndex + 1f) / vm.sets.size },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).height(6.dp).clip(RoundedCornerShape(3.dp)),
+            color = Coral,
+            trackColor = Track,
+            strokeCap = StrokeCap.Round,
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(
+                when {
+                    set.size == 1 -> 1
+                    set.size <= 4 -> 2
+                    else -> 3
+                },
+            ),
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(set, key = { it.id }) { photo ->
+                PhotoTile(
+                    photo = photo,
+                    analysis = vm.analyses[photo.id],
+                    selected = photo.id in vm.selection,
+                    best = photo.id == vm.bestId,
+                    mode = vm.zoomMode,
+                    zoom = vm.zoom,
+                    center = vm.center,
+                    faceTarget = vm.faceTarget,
+                    onToggle = { vm.toggle(photo.id) },
+                    onTransform = vm::transform,
+                    onFocus = vm::focusAt,
+                )
+            }
+        }
+        ZoomPanel(vm, set)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedButton(onClick = vm::skipSet, modifier = Modifier.weight(1f).height(56.dp)) {
+                Text("Überspringen", fontSize = 16.sp, color = Color.White)
+            }
+            if (vm.selection.isEmpty()) {
+                OutlinedButton(onClick = vm::nextSet, modifier = Modifier.weight(1.4f).height(56.dp)) {
+                    Text("Keine behalten", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                }
+            } else {
+                Button(onClick = vm::nextSet, modifier = Modifier.weight(1.4f).height(56.dp)) {
+                    Text("${vm.selection.size} ausgewählt · Weiter", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreparingView(progress: Float, onBack: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(32.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        CircularProgressIndicator(color = Coral)
+        Text("Suche ähnliche Fotos …", textAlign = TextAlign.Center)
+        LinearProgressIndicator(progress = { progress }, color = Coral, trackColor = Track)
+        TextButton(onClick = onBack) { Text("Abbrechen") }
+    }
+}
+
+private class TileState(
+    val image: ImageBitmap?,
+    val mode: ZoomMode,
+    val zoom: Float,
+    val center: Offset,
+    val faces: List<FaceBox>?,
+    val faceTarget: Offset?,
+    val onToggle: () -> Unit,
+    val onTransform: (Offset, Offset, Float) -> Unit,
+    val onFocus: (Offset) -> Unit,
+)
+
+/**
+ * One photo of a set. Tap toggles selection, double tap focuses all tiles on that spot,
+ * two fingers pan and pinch all tiles together. One-finger drags scroll the grid.
+ */
+@Composable
+private fun PhotoTile(
+    photo: Photo,
+    analysis: PhotoAnalysis?,
+    selected: Boolean,
+    best: Boolean,
+    mode: ZoomMode,
+    zoom: Float,
+    center: Offset,
+    faceTarget: Offset?,
+    onToggle: () -> Unit,
+    onTransform: (Offset, Offset, Float) -> Unit,
+    onFocus: (Offset) -> Unit,
+) {
+    val context = LocalContext.current
+    val image by produceState<ImageBitmap?>(null, photo.id) {
+        value = BitmapLoader.load(context, photo.uri)?.asImageBitmap()
+    }
+    val faces = analysis?.faces
+    val state by rememberUpdatedState(TileState(image, mode, zoom, center, faces, faceTarget, onToggle, onTransform, onFocus))
+    val shape = RoundedCornerShape(18.dp)
+
+    Box(
+        Modifier.aspectRatio(1f)
+            .clip(shape)
+            .background(Track)
+            .then(
+                when {
+                    selected -> Modifier.border(3.dp, Coral, shape)
+                    best -> Modifier.border(2.dp, Amber, shape)
+                    else -> Modifier
+                },
+            )
+            .pointerInput(photo.id) {
+                detectTapGestures(
+                    onTap = { state.onToggle() },
+                    onDoubleTap = { pos ->
+                        val s = state
+                        val img = s.image ?: return@detectTapGestures
+                        val tw = size.width.toFloat()
+                        val th = size.height.toFloat()
+                        val win = computeWindow(img.width, img.height, tw / th, s.mode, s.zoom, s.center, s.faces, s.faceTarget)
+                        s.onFocus(tileToImage(win, pos, img.width, img.height, tw, th))
+                    },
+                )
+            }
+            .pointerInput(photo.id) {
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    do {
+                        val event = awaitPointerEvent()
+                        if (event.changes.count { it.pressed } >= 2) {
+                            val zoomChange = event.calculateZoom()
+                            val pan = event.calculatePan()
+                            val s = state
+                            val img = s.image
+                            if (img != null && (zoomChange != 1f || pan != Offset.Zero)) {
+                                val tw = size.width.toFloat()
+                                val th = size.height.toFloat()
+                                val win = computeWindow(img.width, img.height, tw / th, s.mode, s.zoom, s.center, s.faces, s.faceTarget)
+                                val spp = srcPerPx(win, img.width, img.height, tw, th)
+                                val winCenter = win?.let { Offset(it.center.x / img.width, it.center.y / img.height) }
+                                    ?: Offset(0.5f, 0.5f)
+                                s.onTransform(
+                                    winCenter,
+                                    Offset(-pan.x * spp / img.width, -pan.y * spp / img.height),
+                                    zoomChange,
+                                )
+                            }
+                            event.changes.forEach { it.consume() }
+                        }
+                    } while (event.changes.any { it.pressed })
+                }
+            },
+    ) {
+        val img = image
+        if (img == null) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp, color = Muted)
+        } else {
+            Canvas(Modifier.fillMaxSize()) {
+                drawPhoto(img, computeWindow(img.width, img.height, size.width / size.height, mode, zoom, center, faces, faceTarget))
+            }
+        }
+        SelectionMark(selected, Modifier.align(Alignment.TopEnd).padding(10.dp))
+    }
+}
+
+@Composable
+private fun SelectionMark(selected: Boolean, modifier: Modifier) {
+    Box(
+        modifier.size(30.dp)
+            .clip(CircleShape)
+            .then(
+                if (selected) Modifier.background(Coral)
+                else Modifier.background(Color.Black.copy(alpha = 0.2f)).border(2.dp, Color.White, CircleShape),
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(Icons.Filled.Check, contentDescription = "Ausgewählt", tint = Color.White, modifier = Modifier.size(20.dp))
+        }
+    }
+}
