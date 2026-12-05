@@ -102,8 +102,8 @@ object PicksetIcons {
             curveTo(7f, 13f, 17f, 13f, 17f, 20f)
         }
         stroke {
-            moveTo(4f, 6f); lineTo(2f, 9f); lineTo(4f, 12f); lineTo(2f, 15f); lineTo(4f, 18f)
-            moveTo(20f, 6f); lineTo(22f, 9f); lineTo(20f, 12f); lineTo(22f, 15f); lineTo(20f, 18f)
+            moveTo(2f, 6f); lineTo(4f, 9f); lineTo(2f, 12f); lineTo(4f, 15f); lineTo(2f, 18f)
+            moveTo(22f, 6f); lineTo(20f, 9f); lineTo(22f, 12f); lineTo(20f, 15f); lineTo(22f, 18f)
         }
     }
 
