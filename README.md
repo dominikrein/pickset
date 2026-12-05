@@ -30,7 +30,7 @@ Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
 - **Tipp:** Schärfe, offene Augen und Lächeln werden auf dem Gerät bewertet (ML Kit), das beste Foto bekommt einen goldenen Rahmen.
 - **Warnhinweise:** Symbole am Vorschaubild zeigen, wenn ein Foto unscharf oder verwackelt ist oder jemand die Augen zu hat.
 - **Scharfer Zoom:** Bei starker Vergrößerung wird der sichtbare Ausschnitt direkt aus dem Originalfoto geladen, damit sich Schärfe wirklich vergleichen lässt.
-- **Aussortieren:** Standardmäßig tippst du schlechte Fotos an, sie bekommen ein rotes X; alles ohne X bleibt. In den Einstellungen lässt sich auf „Behalten“ umstellen (die besten antippen, Haken). „Weiter“ speichert die Kollektion, würde dabei kein Foto übrig bleiben, fragt die App nach. „Überspringen“ lässt sie offen. Der Rückgängig-Pfeil oben rechts stellt die zuletzt gespeicherte Kollektion wieder her.
+- **Aussortieren:** Standardmäßig tippst du schlechte Fotos an, sie bekommen ein rotes X; alles ohne X bleibt. In den Einstellungen lässt sich auf „Behalten“ umstellen (die besten antippen, Haken). Der Hauptbutton („2 aussortieren“, „Alle behalten“) speichert die Kollektion; würde dabei kein Foto übrig bleiben, fragt die App nach. „Überspringen“ lässt sie offen. Der Rückgängig-Pfeil oben rechts stellt die zuletzt gespeicherte Kollektion wieder her.
 - **Hell und Dunkel:** folgt automatisch der Systemeinstellung.
 - **Aufräumen:** Behaltene Fotos bleiben unverändert an ihrem Ort. Aussortierte verschiebt Pickset nach Bestätigung durch Android in den System-Papierkorb, wo sie sich 30 Tage lang wiederherstellen lassen.
 

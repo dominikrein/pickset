@@ -147,9 +147,9 @@ fun SetScreen(vm: AppViewModel) {
             val save = { if (vm.rejectsWholeSet) confirmAll = true else vm.nextSet() }
             val label = when {
                 vm.rejectsWholeSet -> "Keine behalten"
-                vm.pickMode == PickMode.REJECT && vm.selection.isEmpty() -> "Alle behalten · Weiter"
-                vm.pickMode == PickMode.REJECT -> "${vm.selection.size} aussortieren · Weiter"
-                else -> "${vm.selection.size} behalten · Weiter"
+                vm.pickMode == PickMode.REJECT && vm.selection.isEmpty() -> "Alle behalten"
+                vm.pickMode == PickMode.REJECT -> "${vm.selection.size} aussortieren"
+                else -> "${vm.selection.size} behalten"
             }
             if (vm.rejectsWholeSet) {
                 OutlinedButton(onClick = save, modifier = Modifier.weight(1.4f).height(56.dp)) {
@@ -157,7 +157,7 @@ fun SetScreen(vm: AppViewModel) {
                 }
             } else {
                 Button(onClick = save, modifier = Modifier.weight(1.4f).height(56.dp)) {
-                    Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                    Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 }
             }
         }
