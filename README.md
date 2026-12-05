@@ -23,7 +23,9 @@ Voraussetzung: Android 11 oder neuer, 64-Bit-ARM-Gerät (praktisch alle aktuelle
 
 1. APK bauen (siehe unten) oder aus einem Release laden.
 2. Auf dem Handy öffnen und die Installation aus unbekannten Quellen erlauben.
-3. Beim ersten Start den Zugriff auf Fotos erlauben. Unter Android 14+ kannst du auch nur ausgewählte Fotos freigeben und später über „Mehr freigeben“ erweitern.
+3. Beim ersten Start führt eine kurze Einführung durch die App und fragt die Berechtigungen einzeln mit Begründung ab:
+   - **Fotos** (nötig): zum Finden ähnlicher Bilder. Unter Android 14+ geht auch eine Auswahl, die sich später über „Mehr freigeben“ erweitern lässt.
+   - **Aufnahmeort** (optional): damit Kopien im Album den Standort behalten.
 
 ## Bauen
 
@@ -44,7 +46,7 @@ Das Release-Build ist mit dem Debug-Schlüssel signiert, damit es sich direkt in
   - `analysis/`: Gesichtserkennung, Schärfe, Bild-Hash, Gruppierung in Sets
   - `data/`: MediaStore-Zugriff, Album-Export, gespeicherte Entscheidungen
   - `image/`: Laden und Cachen der Bilder
-  - `ui/`: Compose-Oberfläche (Tage, Set mit Zoom-Panel, Zusammenfassung)
+  - `ui/`: Compose-Oberfläche (Einführung, Tage, Set mit Zoom-Panel, Zusammenfassung)
 - `app/src/test/`: Screenshot-Tests (Roborazzi) mit synthetischen Beispielbildern
 - `tools/make_demo_images.py`: erzeugt die Beispielbilder (gezeichnet, keine echten Personen)
 

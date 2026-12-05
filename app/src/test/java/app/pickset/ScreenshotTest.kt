@@ -22,6 +22,7 @@ import app.pickset.data.Photo
 import app.pickset.image.BitmapLoader
 import app.pickset.ui.Background
 import app.pickset.ui.DaysScreen
+import app.pickset.ui.Onboarding
 import app.pickset.ui.PicksetTheme
 import app.pickset.ui.SetScreen
 import app.pickset.ui.SummaryScreen
@@ -100,6 +101,9 @@ class ScreenshotTest {
             },
         )
     }
+
+    @Test
+    fun onboarding() = capture("onboarding") { Onboarding(onFinish = {}) }
 
     @Test
     fun days() = capture("days") { DaysScreen(vm) }
