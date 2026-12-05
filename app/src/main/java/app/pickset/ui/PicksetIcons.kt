@@ -146,16 +146,24 @@ object PicksetIcons {
         dot(12f, 16f, 1.5f)
     }
 
-    /** Map pin: location data. */
-    val Location: ImageVector = icon("Location") {
+    /** Album: a folder. */
+    val Album: ImageVector = icon("Album") {
         stroke {
-            moveTo(12f, 21f)
-            curveTo(8f, 17f, 5f, 13.5f, 5f, 9.5f)
-            arcTo(7f, 7f, 0f, false, true, 19f, 9.5f)
-            curveTo(19f, 13.5f, 16f, 17f, 12f, 21f)
-            close()
+            moveTo(3f, 7f); quadTo(3f, 5f, 5f, 5f); lineTo(9f, 5f); lineTo(11f, 7f); lineTo(19f, 7f)
+            quadTo(21f, 7f, 21f, 9f); lineTo(21f, 17f); quadTo(21f, 19f, 19f, 19f); lineTo(5f, 19f)
+            quadTo(3f, 19f, 3f, 17f); close()
         }
-        dot(12f, 9.5f, 1.5f)
+    }
+
+    /** Trash can. */
+    val Trash: ImageVector = icon("Trash") {
+        stroke {
+            moveTo(4f, 7f); lineTo(20f, 7f)
+            moveTo(9f, 7f); lineTo(9f, 5f); quadTo(9f, 4f, 10f, 4f); lineTo(14f, 4f); quadTo(15f, 4f, 15f, 5f); lineTo(15f, 7f)
+            moveTo(6f, 7f); lineTo(7f, 19f); quadTo(7.2f, 21f, 9f, 21f); lineTo(15f, 21f); quadTo(16.8f, 21f, 17f, 19f); lineTo(18f, 7f)
+            moveTo(10f, 11f); lineTo(10f, 17f)
+            moveTo(14f, 11f); lineTo(14f, 17f)
+        }
     }
 
     /** Photo library: picture with a second one behind it. */

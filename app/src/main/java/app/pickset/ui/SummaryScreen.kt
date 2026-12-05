@@ -15,33 +15,35 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pickset.AppViewModel
 import app.pickset.data.Day
+import app.pickset.data.Photo
 
 @Composable
 fun SummaryScreen(vm: AppViewModel, day: Day) {
     BackHandler { vm.backToDays() }
     val summary = remember(day, vm.storeVersion) { vm.summary(day) }
-    val deleteLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
-        if (it.resultCode == Activity.RESULT_OK) vm.onDeleted() else vm.onDeleteCancelled()
+    val trashLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) {
+        if (it.resultCode == Activity.RESULT_OK) vm.onTrashed() else vm.onTrashCancelled()
     }
     Column(Modifier.fillMaxSize()) {
         TopBar(DAY_FORMAT.format(day.date), null, null, vm::backToDays)
@@ -56,39 +58,61 @@ fun SummaryScreen(vm: AppViewModel, day: Day) {
             }
             StatRow("Behalten", summary.picks.size)
             StatRow("Aussortiert", summary.rejects.size)
-            if (summary.picks.isNotEmpty()) {
-                Text("Behalten", fontWeight = FontWeight.SemiBold)
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(summary.picks, key = { it.id }) {
-                        Thumbnail(it, Modifier.size(84.dp).clip(RoundedCornerShape(12.dp)))
-                    }
-                }
-            }
+            PhotoRow("Aussortiert", summary.rejects, dimmed = true)
+            PhotoRow("Behalten", summary.picks, dimmed = false)
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (summary.rejects.isNotEmpty()) {
+                Text(
+                    "Behaltene Fotos bleiben, wo sie sind. Aussortierte lassen sich 30 Tage lang " +
+                        "aus dem Papierkorb wiederherstellen.",
+                    color = Muted,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                )
+            }
             Button(
-                onClick = { vm.exportPicked(day) },
-                enabled = summary.picks.isNotEmpty() && !vm.exporting,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("Behaltene ins Album „Pickset“ kopieren") }
-            OutlinedButton(
                 onClick = {
-                    vm.deleteRequest(day)?.let {
+                    vm.trashRequest(day)?.let {
                         try {
-                            deleteLauncher.launch(IntentSenderRequest.Builder(it).build())
+                            trashLauncher.launch(IntentSenderRequest.Builder(it).build())
                         } catch (e: Exception) {
-                            vm.onDeleteCancelled()
+                            vm.onTrashCancelled()
                         }
                     }
                 },
                 enabled = summary.rejects.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-            ) { Text("${summary.rejects.size} aussortierte Fotos löschen", color = TextPrimary) }
+            ) {
+                Icon(PicksetIcons.Trash, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    when (summary.rejects.size) {
+                        0 -> "Nichts aussortiert"
+                        1 -> "1 Foto in den Papierkorb"
+                        else -> "${summary.rejects.size} Fotos in den Papierkorb"
+                    },
+                )
+            }
             if (vm.sets.isNotEmpty()) {
                 TextButton(onClick = { vm.openDay(day, fromStart = true) }, modifier = Modifier.fillMaxWidth()) {
                     Text("Kollektionen erneut durchgehen")
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PhotoRow(title: String, photos: List<Photo>, dimmed: Boolean) {
+    if (photos.isEmpty()) return
+    Text(title, fontWeight = FontWeight.SemiBold)
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(photos, key = { it.id }) {
+            Thumbnail(
+                it,
+                Modifier.size(84.dp).clip(RoundedCornerShape(12.dp)).then(if (dimmed) Modifier.alpha(0.55f) else Modifier),
+            )
         }
     }
 }

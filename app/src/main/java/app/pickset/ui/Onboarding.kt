@@ -29,11 +29,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import app.pickset.AppViewModel
 
 /** Photo read permissions for the running Android version (without location). */
 fun photoPermissions(): Array<String> = when {
@@ -83,13 +86,14 @@ fun openAppSettings(context: Context) {
     )
 }
 
-private enum class Step { WELCOME, HOW, PHOTOS, LOCATION }
+private enum class Step { WELCOME, HOW, PHOTOS, ALBUMS }
 
-/** First run: short introduction, then each permission on its own page with the reason. */
+/** First run: short introduction, photo permission with the reason, then the albums to review. */
 @Composable
-fun Onboarding(onFinish: () -> Unit) {
+fun Onboarding(vm: AppViewModel, onFinish: () -> Unit) {
     var step by rememberSaveable { mutableStateOf(Step.WELCOME) }
     BackHandler(enabled = step != Step.WELCOME) { step = Step.entries[step.ordinal - 1] }
+    val (selection, setSelection) = rememberAlbumSelection(vm)
 
     Column(Modifier.fillMaxSize().padding(24.dp)) {
         StepDots(step.ordinal, Step.entries.size)
@@ -100,14 +104,23 @@ fun Onboarding(onFinish: () -> Unit) {
             when (step) {
                 Step.WELCOME -> WelcomeStep()
                 Step.HOW -> HowStep()
-                Step.PHOTOS -> PhotosStep(onGranted = { step = Step.LOCATION })
-                Step.LOCATION -> LocationStep(onDone = onFinish)
+                Step.PHOTOS -> PhotosStep(onGranted = { step = Step.ALBUMS })
+                Step.ALBUMS -> AlbumsStep(vm, selection, setSelection)
             }
         }
+        Spacer(Modifier.height(12.dp))
         when (step) {
             Step.WELCOME -> PrimaryButton("Los geht's") { step = Step.HOW }
             Step.HOW -> PrimaryButton("Weiter") { step = Step.PHOTOS }
-            else -> Unit // permission steps have their own buttons
+            Step.PHOTOS -> Unit // the permission step has its own buttons
+            Step.ALBUMS -> Button(
+                onClick = {
+                    selection?.let { vm.setAlbums(it) }
+                    onFinish()
+                },
+                enabled = !selection.isNullOrEmpty(),
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) { Text(albumButtonLabel(selection), fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
         }
     }
 }
@@ -210,8 +223,8 @@ private fun HowStep() {
     FeatureRow(
         PicksetIcons.Check,
         "Behalten oder aufräumen",
-        "Antippen wählt aus. Am Ende kopierst du die Auswahl in ein Album und löschst den Rest, " +
-            "immer mit Bestätigung durch Android.",
+        "Antippen wählt aus, was bleibt. Den Rest verschiebst du am Ende in den Papierkorb, " +
+            "immer mit Bestätigung durch Android. Dort lässt er sich 30 Tage lang wiederherstellen.",
     )
 }
 
@@ -266,27 +279,16 @@ private fun PhotosStep(onGranted: () -> Unit) {
 }
 
 @Composable
-private fun LocationStep(onDone: () -> Unit) {
-    val context = LocalContext.current
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onDone() }
-
-    BigIcon(PicksetIcons.Location)
-    Title("Aufnahmeort behalten")
-    Body(
-        "Optional: Wenn du behaltene Fotos ins Album „Pickset“ kopierst, entfernt Android ohne diese " +
-            "Erlaubnis den Aufnahmeort aus den Kopien. Mit Erlaubnis bleibt er erhalten.",
-    )
-    Spacer(Modifier.height(12.dp))
-    Body("Pickset liest den Ort nur beim Kopieren und zeigt oder sendet ihn nirgendwo hin.")
-    Spacer(Modifier.height(28.dp))
-    if (isGranted(context, Manifest.permission.ACCESS_MEDIA_LOCATION)) {
-        PrimaryButton("Fertig", onDone)
-    } else {
-        PrimaryButton("Erlauben") { launcher.launch(Manifest.permission.ACCESS_MEDIA_LOCATION) }
-        Spacer(Modifier.height(8.dp))
-        OutlinedButton(onClick = onDone, modifier = Modifier.fillMaxWidth().height(52.dp)) {
-            Text("Überspringen", color = TextPrimary)
-        }
+private fun AlbumsStep(vm: AppViewModel, selection: Set<Long>?, onChange: (Set<Long>) -> Unit) {
+    LaunchedEffect(Unit) { vm.loadAlbums() }
+    BigIcon(PicksetIcons.Album)
+    Title("Welche Alben?")
+    Body("Wähle die Alben, die du aussortieren willst. Das lässt sich später in der Tagesübersicht ändern.")
+    Spacer(Modifier.height(20.dp))
+    when {
+        vm.loadingAlbums && vm.albums.isEmpty() -> CircularProgressIndicator(color = Coral)
+        vm.albums.isEmpty() -> Body("Keine Alben gefunden.")
+        selection != null -> AlbumList(vm.albums, selection, onChange)
     }
 }
 

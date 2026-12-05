@@ -1,6 +1,6 @@
 # Pickset
 
-Android-App, die ähnliche Fotos deiner Galerie zu Kollektionen gruppiert und sie nebeneinander mit synchronem Zoom vergleicht, damit du schnell die besten behältst. Kostenlos, Open Source und komplett offline: Die App hat keine Internet-Berechtigung, alle Fotos bleiben auf dem Gerät.
+Android-App, die dein Kameraalbum von Dubletten befreit: Ähnliche Fotos werden zu Kollektionen gruppiert und nebeneinander mit synchronem Zoom verglichen. Du behältst die besten, der Rest wandert in den Papierkorb. Kostenlos, Open Source und komplett offline: Die App hat keine Internet-Berechtigung, alle Fotos bleiben auf dem Gerät.
 
 ## Screenshots
 
@@ -10,8 +10,8 @@ Android-App, die ähnliche Fotos deiner Galerie zu Kollektionen gruppiert und si
   <img src="docs/screenshots/set_area.png" width="240" alt="Kollektion mit Bereichszoom">
 </p>
 <p>
-  <img src="docs/screenshots/onboarding.png" width="240" alt="Einführung">
-  <img src="docs/screenshots/days_light.png" width="240" alt="Tagesliste hell">
+  <img src="docs/screenshots/albums.png" width="240" alt="Albenauswahl">
+  <img src="docs/screenshots/summary.png" width="240" alt="Zusammenfassung mit Papierkorb">
   <img src="docs/screenshots/set_light.png" width="240" alt="Kollektion hell">
 </p>
 
@@ -19,6 +19,7 @@ Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
 
 ## Funktionen
 
+- **Albenauswahl:** Beim ersten Start wählst du, welche Alben aussortiert werden (vorausgewählt: Kamera-Ordner unter `DCIM`). Änderbar über „Alben“ in der Tagesübersicht.
 - **Tage und Kollektionen:** Fotos werden nach Aufnahmetag sortiert. Aufnahmen, die kurz nacheinander entstanden sind und sich ähneln, landen in derselben Kollektion; Einzelfotos bilden eine eigene. Jeder Tag zeigt Fortschritt und offene Kollektionen.
 - **Synchroner Vergleichszoom:** Alle Fotos einer Kollektion zeigen immer denselben Zoom. Die Modi wählst du über Symbole:
   - *Gesicht:* jedes Foto zentriert auf die Gesichter, in der Minikarte lässt sich eine Person antippen
@@ -31,7 +32,7 @@ Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
 - **Scharfer Zoom:** Bei starker Vergrößerung wird der sichtbare Ausschnitt direkt aus dem Originalfoto geladen, damit sich Schärfe wirklich vergleichen lässt.
 - **Auswählen:** Antippen wählt aus, „Weiter“ speichert die Kollektion (mit Rückgängig), „Überspringen“ lässt es offen.
 - **Hell und Dunkel:** folgt automatisch der Systemeinstellung.
-- **Aufräumen:** Behaltene Fotos ins Album `Pictures/Pickset` kopieren (inklusive Standortdaten, wenn der Zugriff darauf erlaubt ist), aussortierte löschen (immer mit Bestätigung durch Android).
+- **Aufräumen:** Behaltene Fotos bleiben unverändert an ihrem Ort. Aussortierte verschiebt Pickset nach Bestätigung durch Android in den System-Papierkorb, wo sie sich 30 Tage lang wiederherstellen lassen.
 
 ## Installation
 
@@ -39,9 +40,9 @@ Voraussetzung: Android 11 oder neuer, 64-Bit-ARM-Gerät (praktisch alle aktuelle
 
 1. APK bauen (siehe unten) oder aus einem Release laden.
 2. Auf dem Handy öffnen und die Installation aus unbekannten Quellen erlauben.
-3. Beim ersten Start führt eine kurze Einführung durch die App und fragt die Berechtigungen einzeln mit Begründung ab:
-   - **Fotos** (nötig): zum Finden ähnlicher Bilder. Unter Android 14+ geht auch eine Auswahl, die sich später über „Mehr freigeben“ erweitern lässt.
-   - **Aufnahmeort** (optional): damit Kopien im Album den Standort behalten.
+3. Beim ersten Start führt eine kurze Einführung durch die App:
+   - **Fotozugriff** mit Begründung: zum Finden ähnlicher Bilder. Unter Android 14+ geht auch eine Auswahl, die sich später über „Mehr freigeben“ erweitern lässt.
+   - **Alben:** welche Alben aussortiert werden sollen.
 
 ## Bauen
 
@@ -60,9 +61,9 @@ Das Release-Build ist mit dem Debug-Schlüssel signiert, damit es sich direkt in
 - `app/src/main/java/app/pickset/`
   - `AppViewModel.kt`: Zustand, Navigation, Entscheidungen, Zoom
   - `analysis/`: Gesichtserkennung, Schärfe, Bild-Hash, Gruppierung in Kollektionen
-  - `data/`: MediaStore-Zugriff, Album-Export, gespeicherte Entscheidungen
+  - `data/`: MediaStore-Zugriff (Fotos, Alben, Papierkorb), gespeicherte Entscheidungen
   - `image/`: Laden und Cachen der Bilder
-  - `ui/`: Compose-Oberfläche (Einführung, Tage, Kollektion mit Zoom-Panel, Zusammenfassung, eigene Icons)
+  - `ui/`: Compose-Oberfläche (Einführung, Alben, Tage, Kollektion mit Zoom-Panel, Zusammenfassung, eigene Icons)
 - `app/src/test/`: Screenshot-Tests (Roborazzi) mit synthetischen Beispielbildern
 - `tools/make_demo_images.py`: erzeugt die Beispielbilder (gezeichnet, keine echten Personen)
 

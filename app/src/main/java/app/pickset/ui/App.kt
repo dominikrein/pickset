@@ -63,7 +63,7 @@ fun App(vm: AppViewModel = viewModel()) {
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }, containerColor = Background) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             if (!onboarded) {
-                Onboarding(onFinish = {
+                Onboarding(vm, onFinish = {
                     prefs.edit().putBoolean("onboarded", true).apply()
                     onboarded = true
                     recheck()
@@ -78,6 +78,7 @@ fun App(vm: AppViewModel = viewModel()) {
                     )
                     is Screen.Review -> SetScreen(vm)
                     is Screen.Summary -> SummaryScreen(vm, screen.day)
+                    Screen.Albums -> AlbumsScreen(vm)
                 }
             }
         }

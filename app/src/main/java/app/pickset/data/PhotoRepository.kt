@@ -1,60 +1,53 @@
 package app.pickset.data
 
-import android.Manifest
 import android.content.ContentUris
-import android.content.ContentValues
 import android.content.Context
 import android.content.IntentSender
-import android.content.pm.PackageManager
+import android.database.Cursor
 import android.provider.MediaStore
-import android.util.Log
-import androidx.core.content.ContextCompat
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import java.io.InputStream
 import java.time.Instant
 import java.time.ZoneId
 
-/** Reads photos from MediaStore and writes copies into the app album. */
+/** Reads photos and albums from MediaStore and moves photos to the system trash. */
 class PhotoRepository(private val context: Context) {
 
     private val resolver get() = context.contentResolver
 
-    fun loadDays(): List<Day> {
-        val projection = arrayOf(
-            MediaStore.MediaColumns._ID,
-            MediaStore.MediaColumns.DATE_TAKEN,
-            MediaStore.MediaColumns.DATE_ADDED,
-            MediaStore.MediaColumns.MIME_TYPE,
-            MediaStore.MediaColumns.DISPLAY_NAME,
+    /** All albums (MediaStore buckets) with photos, largest first. */
+    fun loadAlbums(): List<Album> {
+        val projection = PHOTO_COLUMNS + arrayOf(
+            MediaStore.MediaColumns.BUCKET_ID,
+            MediaStore.MediaColumns.BUCKET_DISPLAY_NAME,
+            MediaStore.MediaColumns.RELATIVE_PATH,
         )
-        // Skip our own exported copies so they are not reviewed again.
-        val selection = "(${MediaStore.MediaColumns.RELATIVE_PATH} IS NULL OR " +
-            "${MediaStore.MediaColumns.RELATIVE_PATH} NOT LIKE ?)"
-        val args = arrayOf("$ALBUM_PATH%")
-        val photos = mutableListOf<Photo>()
-        resolver.query(
-            IMAGES_URI, projection, selection, args,
-            "${MediaStore.MediaColumns.DATE_TAKEN} DESC",
-        )?.use { c ->
-            val iId = c.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
-            val iTaken = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_TAKEN)
-            val iAdded = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
-            val iMime = c.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
-            val iName = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
+        data class Acc(val name: String, val path: String, val cover: Photo, var count: Int)
+        val buckets = LinkedHashMap<Long, Acc>()
+        resolver.query(IMAGES_URI, projection, null, null, "${MediaStore.MediaColumns.DATE_TAKEN} DESC")?.use { c ->
+            val iBucket = c.getColumnIndexOrThrow(MediaStore.MediaColumns.BUCKET_ID)
+            val iName = c.getColumnIndexOrThrow(MediaStore.MediaColumns.BUCKET_DISPLAY_NAME)
+            val iPath = c.getColumnIndexOrThrow(MediaStore.MediaColumns.RELATIVE_PATH)
             while (c.moveToNext()) {
-                val id = c.getLong(iId)
-                var taken = c.getLong(iTaken)
-                if (taken <= 0L) taken = c.getLong(iAdded) * 1000L
-                photos += Photo(
-                    id = id,
-                    uri = ContentUris.withAppendedId(IMAGES_URI, id),
-                    takenAt = taken,
-                    mime = c.getString(iMime) ?: "image/jpeg",
-                    name = c.getString(iName) ?: "$id.jpg",
-                )
+                val bucket = c.getLong(iBucket)
+                val acc = buckets[bucket]
+                if (acc != null) {
+                    acc.count++
+                } else {
+                    val path = c.getString(iPath).orEmpty()
+                    val name = c.getString(iName) ?: path.trimEnd('/').substringAfterLast('/').ifEmpty { "Fotos" }
+                    buckets[bucket] = Acc(name, path, readPhoto(c), 1)
+                }
             }
         }
+        return buckets.map { (id, a) -> Album(id, a.name, a.path, a.count, a.cover) }.sortedByDescending { it.count }
+    }
+
+    /** Photos grouped by day; [albums] limits them to these buckets, null means all. */
+    fun loadDays(albums: Set<Long>?): List<Day> {
+        if (albums != null && albums.isEmpty()) return emptyList()
+        val selection = albums?.let { "${MediaStore.MediaColumns.BUCKET_ID} IN (${it.joinToString(",")})" }
+        val photos = mutableListOf<Photo>()
+        resolver.query(IMAGES_URI, PHOTO_COLUMNS, selection, null, "${MediaStore.MediaColumns.DATE_TAKEN} DESC")
+            ?.use { c -> while (c.moveToNext()) photos += readPhoto(c) }
         val zone = ZoneId.systemDefault()
         return photos
             .groupBy { Instant.ofEpochMilli(it.takenAt).atZone(zone).toLocalDate() }
@@ -62,59 +55,31 @@ class PhotoRepository(private val context: Context) {
             .sortedByDescending { it.date }
     }
 
-    /** Copies photos into Pictures/Pickset and returns the ids that were copied. */
-    suspend fun copyToAlbum(photos: List<Photo>): List<Long> = withContext(Dispatchers.IO) {
-        val copied = mutableListOf<Long>()
-        for (photo in photos) {
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, photo.name)
-                put(MediaStore.MediaColumns.MIME_TYPE, photo.mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, ALBUM_PATH)
-                put(MediaStore.MediaColumns.DATE_TAKEN, photo.takenAt)
-                put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }
-            val target = resolver.insert(IMAGES_URI, values) ?: continue
-            try {
-                openOriginal(photo).use { input ->
-                    resolver.openOutputStream(target).use { output ->
-                        requireNotNull(input).copyTo(requireNotNull(output))
-                    }
-                }
-                resolver.update(
-                    target,
-                    ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) },
-                    null, null,
-                )
-                copied += photo.id
-            } catch (e: Exception) {
-                Log.w(TAG, "Copy failed for ${photo.id}", e)
-                resolver.delete(target, null, null)
-            }
-        }
-        copied
+    private fun readPhoto(c: Cursor): Photo {
+        val id = c.getLong(c.getColumnIndexOrThrow(MediaStore.MediaColumns._ID))
+        var taken = c.getLong(c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_TAKEN))
+        if (taken <= 0L) taken = c.getLong(c.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)) * 1000L
+        return Photo(
+            id = id,
+            uri = ContentUris.withAppendedId(IMAGES_URI, id),
+            takenAt = taken,
+            mime = c.getString(c.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)) ?: "image/jpeg",
+            name = c.getString(c.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)) ?: "$id.jpg",
+        )
     }
 
-    /** Original bytes incl. GPS data if ACCESS_MEDIA_LOCATION is granted, else the redacted stream. */
-    private fun openOriginal(photo: Photo): InputStream? {
-        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_MEDIA_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            try {
-                return resolver.openInputStream(MediaStore.setRequireOriginal(photo.uri))
-            } catch (e: Exception) {
-                Log.w(TAG, "Original not available for ${photo.id}", e)
-            }
-        }
-        return resolver.openInputStream(photo.uri)
-    }
-
-    /** System dialog that asks the user to confirm deletion. */
-    fun deleteRequest(photos: List<Photo>): IntentSender =
-        MediaStore.createDeleteRequest(resolver, photos.map { it.uri }).intentSender
+    /** System dialog that asks the user to move the photos to the trash (restorable for 30 days). */
+    fun trashRequest(photos: List<Photo>): IntentSender =
+        MediaStore.createTrashRequest(resolver, photos.map { it.uri }, true).intentSender
 
     companion object {
-        const val ALBUM_PATH = "Pictures/Pickset/"
-        private const val TAG = "PhotoRepository"
         val IMAGES_URI = MediaStore.Images.Media.EXTERNAL_CONTENT_URI!!
+        private val PHOTO_COLUMNS = arrayOf(
+            MediaStore.MediaColumns._ID,
+            MediaStore.MediaColumns.DATE_TAKEN,
+            MediaStore.MediaColumns.DATE_ADDED,
+            MediaStore.MediaColumns.MIME_TYPE,
+            MediaStore.MediaColumns.DISPLAY_NAME,
+        )
     }
 }

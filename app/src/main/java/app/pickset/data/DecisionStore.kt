@@ -3,11 +3,10 @@ package app.pickset.data
 import android.content.Context
 import androidx.core.content.edit
 
-/** Persists pick/reject decisions and exported photo ids. */
+/** Persists pick/reject decisions. */
 class DecisionStore(context: Context) {
 
     private val decisions = context.getSharedPreferences("decisions", Context.MODE_PRIVATE)
-    private val exported = context.getSharedPreferences("exported", Context.MODE_PRIVATE)
 
     fun get(id: Long): Decision? = when (decisions.getString(id.toString(), null)) {
         "P" -> Decision.PICK
@@ -25,14 +24,5 @@ class DecisionStore(context: Context) {
         }
     }
 
-    fun clear(ids: Collection<Long>) {
-        decisions.edit { ids.forEach { remove(it.toString()) } }
-        exported.edit { ids.forEach { remove(it.toString()) } }
-    }
-
-    fun isExported(id: Long): Boolean = exported.getBoolean(id.toString(), false)
-
-    fun markExported(ids: Collection<Long>) = exported.edit {
-        ids.forEach { putBoolean(it.toString(), true) }
-    }
+    fun clear(ids: Collection<Long>) = decisions.edit { ids.forEach { remove(it.toString()) } }
 }

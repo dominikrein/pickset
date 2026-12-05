@@ -19,6 +19,7 @@ import app.pickset.analysis.PhotoAnalysis
 import app.pickset.analysis.groupIntoSets
 import app.pickset.analysis.hit
 import app.pickset.analysis.pickBest
+import app.pickset.data.Album
 import app.pickset.data.Day
 import app.pickset.data.Decision
 import app.pickset.data.DecisionStore
@@ -43,6 +44,7 @@ sealed interface Screen {
     data object Days : Screen
     data class Review(val day: Day) : Screen
     data class Summary(val day: Day) : Screen
+    data object Albums : Screen
 }
 
 /** Progress of a day: sets in total, sets with undecided photos, and whether the only open set is a single photo. */
@@ -105,7 +107,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var undoPending = false
     var storeVersion by mutableIntStateOf(0); private set
     var message by mutableStateOf<String?>(null)
-    var exporting by mutableStateOf(false); private set
+
+    private val prefs = app.getSharedPreferences("app", android.content.Context.MODE_PRIVATE)
+
+    /** Albums the user reviews; null means all (installs from before the album choice). */
+    var albumFilter by mutableStateOf(
+        prefs.getStringSet(KEY_ALBUMS, null)?.mapNotNull { it.toLongOrNull() }?.toSet(),
+    ); private set
+    var albums by mutableStateOf<List<Album>>(emptyList()); private set
+    var loadingAlbums by mutableStateOf(false); private set
 
     private var currentDay: Day? = null
 
@@ -116,12 +126,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var undoEntry: UndoEntry? = null
     private var openJob: Job? = null
     private var analysisJob: Job? = null
-    private var pendingDelete: List<Photo> = emptyList()
+    private var pendingTrash: List<Photo> = emptyList()
 
     fun refresh() {
         viewModelScope.launch {
             loadingDays = true
-            val loaded = withContext(Dispatchers.IO) { repo.loadDays() }
+            val loaded = withContext(Dispatchers.IO) { repo.loadDays(albumFilter) }
             invalidateChangedDays(loaded)
             days = loaded
             loadingDays = false
@@ -352,51 +362,58 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         rejects = day.photos.filter { store.get(it.id) == Decision.REJECT },
     )
 
-    fun exportPicked(day: Day) {
-        if (exporting) return
-        exporting = true
+    fun loadAlbums() {
         viewModelScope.launch {
-            try {
-                val picks = day.photos.filter { store.get(it.id) == Decision.PICK && !store.isExported(it.id) }
-                if (picks.isEmpty()) {
-                    message = "Alle behaltenen Fotos sind schon im Album"
-                    return@launch
-                }
-                val copied = repo.copyToAlbum(picks)
-                store.markExported(copied)
-                message = if (copied.size == picks.size) {
-                    "${copied.size} Fotos ins Album „Pickset“ kopiert"
-                } else {
-                    "${copied.size} von ${picks.size} Fotos kopiert"
-                }
-            } finally {
-                exporting = false
+            loadingAlbums = true
+            albums = try {
+                withContext(Dispatchers.IO) { repo.loadAlbums() }
+            } catch (e: Exception) {
+                Log.w(TAG, "Loading albums failed", e)
+                emptyList()
             }
+            loadingAlbums = false
         }
     }
 
-    fun deleteRequest(day: Day): IntentSender? {
-        pendingDelete = day.photos.filter { store.get(it.id) == Decision.REJECT }
-        if (pendingDelete.isEmpty()) return null
+    /** Camera folders are a sensible default when nothing was chosen yet. */
+    fun defaultAlbums(list: List<Album>): Set<Long> {
+        val camera = list.filter { it.path.startsWith("DCIM/", ignoreCase = true) }.map { it.id }.toSet()
+        return camera.ifEmpty { list.map { it.id }.toSet() }
+    }
+
+    fun setAlbums(ids: Set<Long>) {
+        prefs.edit().putStringSet(KEY_ALBUMS, ids.map { it.toString() }.toSet()).apply()
+        albumFilter = ids
+        refresh()
+    }
+
+    fun openAlbums() {
+        loadAlbums()
+        screen = Screen.Albums
+    }
+
+    fun trashRequest(day: Day): IntentSender? {
+        pendingTrash = day.photos.filter { store.get(it.id) == Decision.REJECT }
+        if (pendingTrash.isEmpty()) return null
         return try {
-            repo.deleteRequest(pendingDelete)
+            repo.trashRequest(pendingTrash)
         } catch (e: Exception) {
-            Log.w(TAG, "Delete request failed", e)
-            pendingDelete = emptyList()
-            message = "Löschen nicht möglich, bitte Fotos neu laden"
+            Log.w(TAG, "Trash request failed", e)
+            pendingTrash = emptyList()
+            message = "Papierkorb nicht möglich, bitte Fotos neu laden"
             refresh()
             null
         }
     }
 
-    fun onDeleted() {
-        val deleted = pendingDelete
-        pendingDelete = emptyList()
+    fun onTrashed() {
+        val trashed = pendingTrash
+        pendingTrash = emptyList()
         undoEntry = null
-        store.clear(deleted.map { it.id })
+        store.clear(trashed.map { it.id })
         storeVersion++
         viewModelScope.launch {
-            val loaded = withContext(Dispatchers.IO) { repo.loadDays() }
+            val loaded = withContext(Dispatchers.IO) { repo.loadDays(albumFilter) }
             invalidateChangedDays(loaded)
             days = loaded
             val day = loaded.find { it.date == currentDay?.date }
@@ -411,12 +428,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 screen = Screen.Summary(day)
             }
-            message = "${deleted.size} Fotos gelöscht"
+            message = "${trashed.size} Fotos in den Papierkorb verschoben"
         }
     }
 
-    fun onDeleteCancelled() {
-        pendingDelete = emptyList()
+    fun onTrashCancelled() {
+        pendingTrash = emptyList()
     }
 
     /** Fills the state with demo data, used by the screenshot tests. */
@@ -448,6 +465,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     @VisibleForTesting
+    internal fun showDemoAlbums(demo: List<Album>, selected: Set<Long>) {
+        albums = demo
+        albumFilter = selected
+        screen = Screen.Albums
+    }
+
+    @VisibleForTesting
     internal fun showDemoSummary(day: Day) {
         currentDay = day
         sets = daySets[day.date].orEmpty()
@@ -456,5 +480,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     companion object {
         private const val TAG = "AppViewModel"
+        private const val KEY_ALBUMS = "albums"
     }
 }

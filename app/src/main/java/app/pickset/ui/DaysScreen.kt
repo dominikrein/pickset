@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,16 +61,33 @@ private fun statusText(stats: DayStats?): String = when {
     else -> "Noch ${stats.openSets} Kollektionen"
 }
 
+private fun albumsLabel(count: Int?) = when (count) {
+    null -> "Alle Alben"
+    1 -> "1 Album"
+    else -> "$count Alben"
+}
+
 @Composable
 fun DaysScreen(vm: AppViewModel, onMorePhotos: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize()) {
-        Text(
-            "Pickset",
-            fontSize = 30.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Serif,
-            modifier = Modifier.padding(start = 20.dp, top = 16.dp, bottom = 4.dp),
-        )
+        Row(
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text("Pickset", fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+            Spacer(Modifier.weight(1f))
+            Row(
+                Modifier.clip(RoundedCornerShape(50))
+                    .background(Panel)
+                    .clickable { vm.openAlbums() }
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(PicksetIcons.Album, contentDescription = null, tint = Coral, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(albumsLabel(vm.albumFilter?.size), fontSize = 14.sp)
+            }
+        }
         if (onMorePhotos != null) {
             Row(
                 Modifier.fillMaxWidth()
@@ -89,7 +107,7 @@ fun DaysScreen(vm: AppViewModel, onMorePhotos: (() -> Unit)? = null) {
                 CircularProgressIndicator(color = Coral)
             }
             vm.days.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
-                Text("Keine Fotos gefunden", color = Muted)
+                Text("Keine Fotos in den gewählten Alben", color = Muted)
             }
             else -> {
                 val today = LocalDate.now()

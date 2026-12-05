@@ -29,10 +29,12 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.pickset.analysis.FaceBox
 import app.pickset.analysis.PhotoAnalysis
+import app.pickset.data.Album
 import app.pickset.data.Day
 import app.pickset.data.Decision
 import app.pickset.data.Photo
 import app.pickset.image.BitmapLoader
+import app.pickset.ui.AlbumsScreen
 import app.pickset.ui.Background
 import app.pickset.analysis.Warning
 import app.pickset.ui.Coral
@@ -79,6 +81,7 @@ class ScreenshotTest {
     private lateinit var tripDay: Day
     private lateinit var yesterday: Day
     private lateinit var trip: List<Photo>
+    private lateinit var demoAlbums: List<Album>
 
     @Before
     fun setUp() {
@@ -104,6 +107,14 @@ class ScreenshotTest {
         val f = today.minusDays(6)
         val forestDay = Day(f, listOf(photo("forest.jpg", f, 0, analyses)))
 
+        demoAlbums = listOf(
+            Album(1, "Kamera", "DCIM/Camera/", 1284, trip[1]),
+            Album(2, "Urlaub", "Pictures/Urlaub/", 312, beach[0]),
+            Album(3, "Screenshots", "Pictures/Screenshots/", 96, city[0]),
+            Album(4, "WhatsApp Images", "Pictures/WhatsApp Images/", 845, lake[0]),
+            Album(5, "Wald", "Pictures/Wald/", 23, forestToday),
+        )
+
         vm.showDemo(
             demoDays = listOf(tripDay, yesterday, cityDay, forestDay),
             demoSets = mapOf(
@@ -127,7 +138,13 @@ class ScreenshotTest {
     fun icons() = capture("icons") { IconSheet() }
 
     @Test
-    fun onboarding() = capture("onboarding") { Onboarding(onFinish = {}) }
+    fun onboarding() = capture("onboarding") { Onboarding(vm, onFinish = {}) }
+
+    @Test
+    fun albums() {
+        vm.showDemoAlbums(demoAlbums, selected = demoAlbums.take(2).map { it.id }.toSet())
+        capture("albums") { AlbumsScreen(vm) }
+    }
 
     @Test
     fun days() = capture("days") { DaysScreen(vm) }
@@ -181,7 +198,7 @@ class ScreenshotTest {
             PicksetIcons.Blurry to "Unscharf", PicksetIcons.Shaky to "Verwackelt", PicksetIcons.EyesClosed to "Augen zu",
             PicksetIcons.Tip to "Tipp", PicksetIcons.Check to "Auswahl", PicksetIcons.Back to "Zurück",
             PicksetIcons.Collection to "Kollektion", PicksetIcons.Photos to "Fotos", PicksetIcons.Lock to "Offline",
-            PicksetIcons.Location to "Aufnahmeort",
+            PicksetIcons.Album to "Album", PicksetIcons.Trash to "Papierkorb",
         )
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text("Icons", fontSize = 26.sp)
