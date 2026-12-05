@@ -39,6 +39,7 @@ import app.pickset.ui.Background
 import app.pickset.analysis.Warning
 import app.pickset.ui.Coral
 import app.pickset.ui.DaysScreen
+import app.pickset.ui.FullscreenViewer
 import app.pickset.ui.Muted
 import app.pickset.ui.Panel
 import app.pickset.ui.PicksetIcons
@@ -186,6 +187,14 @@ open class ScreenshotTest {
         vm.showDemoSet(tripDay, 0, emptySet(), best = trip[1].id)
         vm.zoomMode = ZoomMode.FULL
         capture("set_full") { SetScreen(vm) }
+    }
+
+    @Test
+    fun fullscreen() {
+        vm.showDemoSet(tripDay, 0, setOf(trip[3].id), best = trip[1].id)
+        capture("fullscreen") {
+            FullscreenViewer(vm, trip, startIndex = 3, warnings = { listOf(Warning.SHAKY).takeIf { _ -> it == trip[3] }.orEmpty() }, onClose = {})
+        }
     }
 
     @Test

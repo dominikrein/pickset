@@ -27,6 +27,7 @@ Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
   - *Bereich:* dieselbe Bildstelle in allen Fotos
   - Zoomstufen 2×, 3×, 5×; den Ausschnitt wählst du in der Minikarte unten links
   - Doppeltippen auf ein Foto zoomt alle auf diese Stelle, zwei Finger verschieben und zoomen alle gemeinsam
+- **Vollbild:** Lange auf ein Foto drücken öffnet es im Vollbild. Dort wischst du durch die Kollektion, zoomst mit zwei Fingern oder Doppeltippen und markierst das Foto mit dem großen Button unten. Antippen der Vorschau markiert überall auf dem Bild, nicht nur auf dem Kreis.
 - **Tipp:** Schärfe, offene Augen und Lächeln werden auf dem Gerät bewertet (ML Kit), das beste Foto bekommt einen goldenen Rahmen.
 - **Warnhinweise:** Symbole am Vorschaubild zeigen, wenn ein Foto unscharf oder verwackelt ist oder jemand die Augen zu hat.
 - **Scharfer Zoom:** Bei starker Vergrößerung wird der sichtbare Ausschnitt direkt aus dem Originalfoto geladen, damit sich Schärfe wirklich vergleichen lässt.

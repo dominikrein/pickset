@@ -38,7 +38,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -85,6 +85,10 @@ fun SetScreen(vm: AppViewModel) {
         return
     }
     var confirmAll by remember(vm.setIndex) { mutableStateOf(false) }
+    var fullscreen by remember(vm.setIndex) { mutableStateOf<Int?>(null) }
+    val maxSharpness = set.maxOf { vm.analyses[it.id]?.sharpness ?: 0f }
+    val warningsOf = { photo: Photo -> vm.analyses[photo.id]?.let { warningsFor(it, maxSharpness) }.orEmpty() }
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         TopBar(
             title = "Kollektion ${vm.setIndex + 1}",
@@ -115,13 +119,12 @@ fun SetScreen(vm: AppViewModel) {
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                val maxSharpness = set.maxOf { vm.analyses[it.id]?.sharpness ?: 0f }
-                items(set, key = { it.id }) { photo ->
+                itemsIndexed(set, key = { _, it -> it.id }) { index, photo ->
                     val analysis = vm.analyses[photo.id]
                     PhotoTile(
                         photo = photo,
                         analysis = analysis,
-                        warnings = analysis?.let { warningsFor(it, maxSharpness) }.orEmpty(),
+                        warnings = warningsOf(photo),
                         marked = photo.id in vm.selection,
                         rejectMode = vm.pickMode == PickMode.REJECT,
                         best = photo.id == vm.bestId,
@@ -130,6 +133,7 @@ fun SetScreen(vm: AppViewModel) {
                         center = vm.center,
                         faceTarget = vm.faceTarget,
                         onToggle = { vm.toggle(photo.id) },
+                        onOpen = { fullscreen = index },
                         onTransform = vm::transform,
                         onFocus = vm::focusAt,
                     )
@@ -161,6 +165,10 @@ fun SetScreen(vm: AppViewModel) {
                 }
             }
         }
+    }
+    fullscreen?.let { start ->
+        FullscreenViewer(vm, set, start, warningsOf, onClose = { fullscreen = null })
+    }
     }
     if (confirmAll) {
         AlertDialog(
@@ -203,12 +211,14 @@ private class TileState(
     val faces: List<FaceBox>?,
     val faceTarget: Offset?,
     val onToggle: () -> Unit,
+    val onOpen: () -> Unit,
     val onTransform: (Offset, Offset, Float) -> Unit,
     val onFocus: (Offset) -> Unit,
 )
 
 /**
- * One photo of a set. Tap toggles the mark (reject or keep, depending on the mode), double tap focuses all tiles on that spot,
+ * One photo of a set. Tap anywhere toggles the mark (reject or keep, depending on the mode),
+ * long press opens it full screen, double tap focuses all tiles on that spot,
  * two fingers pan and pinch all tiles together. One-finger drags scroll the grid.
  */
 @Composable
@@ -224,6 +234,7 @@ private fun PhotoTile(
     center: Offset,
     faceTarget: Offset?,
     onToggle: () -> Unit,
+    onOpen: () -> Unit,
     onTransform: (Offset, Offset, Float) -> Unit,
     onFocus: (Offset) -> Unit,
 ) {
@@ -258,7 +269,7 @@ private fun PhotoTile(
         delay(150) // wait until a gesture settles
         BitmapLoader.region(context, photo.uri, rect, tileSize.width)?.let { value = rect to it.asImageBitmap() }
     }
-    val state by rememberUpdatedState(TileState(image, mode, zoom, center, faces, faceTarget, onToggle, onTransform, onFocus))
+    val state by rememberUpdatedState(TileState(image, mode, zoom, center, faces, faceTarget, onToggle, onOpen, onTransform, onFocus))
     val shape = RoundedCornerShape(18.dp)
 
     Box(
@@ -276,6 +287,7 @@ private fun PhotoTile(
             .pointerInput(photo.id) {
                 detectTapGestures(
                     onTap = { state.onToggle() },
+                    onLongPress = { state.onOpen() },
                     onDoubleTap = { pos ->
                         val s = state
                         val img = s.image ?: return@detectTapGestures

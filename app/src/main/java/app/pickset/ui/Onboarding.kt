@@ -224,6 +224,7 @@ private fun HowStep() {
         PicksetIcons.Cross,
         "Schlechte antippen",
         "Tippe auf Fotos, die weg können: Sie bekommen ein rotes X. Alles ohne X bleibt. " +
+            "Lange drücken zeigt ein Foto im Vollbild. " +
             "Lieber die besten antippen? Das lässt sich in den Einstellungen umstellen.",
         iconTint = Reject,
     )
