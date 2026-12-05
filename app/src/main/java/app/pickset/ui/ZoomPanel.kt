@@ -74,11 +74,11 @@ fun ZoomPanel(vm: AppViewModel, set: List<Photo>) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Segmented(
-                    labels = ZoomMode.entries.map { it.label },
+                    items = ZoomMode.entries.map { Segment(it.label, it.icon) },
                     selected = vm.zoomMode.ordinal,
                 ) { vm.zoomMode = ZoomMode.entries[it] }
                 Segmented(
-                    labels = ZOOM_LEVELS.map { "${it.roundToInt()}×" },
+                    items = ZOOM_LEVELS.map { Segment("${it.roundToInt()}×") },
                     selected = ZOOM_LEVELS.indexOfFirst { abs(it - vm.zoom) < 0.05f },
                     enabled = vm.zoomMode != ZoomMode.FULL,
                 ) { vm.zoom = ZOOM_LEVELS[it] }

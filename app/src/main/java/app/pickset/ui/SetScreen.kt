@@ -39,9 +39,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -61,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -86,7 +84,7 @@ fun SetScreen(vm: AppViewModel) {
     }
     Column(Modifier.fillMaxSize()) {
         TopBar(
-            title = "Set ${vm.setIndex + 1}",
+            title = "Kollektion ${vm.setIndex + 1}",
             subtitle = if (set.size == 1) "1 Foto" else "${set.size} Fotos",
             trailing = "${vm.setIndex + 1} / ${vm.sets.size}",
             onBack = vm::backToDays,
@@ -98,7 +96,7 @@ fun SetScreen(vm: AppViewModel) {
             trackColor = Track,
             strokeCap = StrokeCap.Round,
         )
-        // New grid state per set, so every set starts scrolled to the top.
+        // New grid state per set, so every collection starts scrolled to the top.
         key(vm.setIndex) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(
@@ -306,9 +304,9 @@ private fun PhotoTile(
         }
         SelectionMark(selected, Modifier.align(Alignment.TopEnd).padding(10.dp))
         if (warnings.isNotEmpty()) {
-            Column(
+            Row(
                 Modifier.align(Alignment.BottomStart).padding(6.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 warnings.forEach { WarningBadge(it) }
             }
@@ -340,16 +338,20 @@ private fun DrawScope.drawRegion(img: ImageBitmap, rect: RectF, win: Window, bw:
     )
 }
 
+val Warning.icon: ImageVector
+    get() = when (this) {
+        Warning.BLURRY -> PicksetIcons.Blurry
+        Warning.SHAKY -> PicksetIcons.Shaky
+        Warning.EYES_CLOSED -> PicksetIcons.EyesClosed
+    }
+
 @Composable
-private fun WarningBadge(warning: Warning) {
-    Row(
-        Modifier.clip(RoundedCornerShape(50))
-            .background(OverlayDark)
-            .padding(start = 5.dp, end = 7.dp, top = 3.dp, bottom = 3.dp),
-        verticalAlignment = Alignment.CenterVertically,
+fun WarningBadge(warning: Warning) {
+    Box(
+        Modifier.size(26.dp).clip(CircleShape).background(OverlayDark),
+        contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.Warning, contentDescription = null, tint = Amber, modifier = Modifier.size(13.dp))
-        Text(warning.label, color = Color.White, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(start = 3.dp))
+        Icon(warning.icon, contentDescription = warning.label, tint = Amber, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -365,7 +367,7 @@ private fun SelectionMark(selected: Boolean, modifier: Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
-            Icon(Icons.Filled.Check, contentDescription = "Ausgewählt", tint = Color.White, modifier = Modifier.size(20.dp))
+            Icon(PicksetIcons.Check, contentDescription = "Ausgewählt", tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }

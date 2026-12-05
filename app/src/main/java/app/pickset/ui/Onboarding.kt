@@ -28,13 +28,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
@@ -135,7 +128,7 @@ private fun StepDots(current: Int, count: Int) {
 
 @Composable
 private fun Title(text: String) {
-    Text(text, fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+    Text(text, fontSize = 30.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
     Spacer(Modifier.height(12.dp))
 }
 
@@ -176,7 +169,7 @@ private fun FeatureRow(icon: ImageVector, title: String, text: String) {
 
 @Composable
 private fun WelcomeStep() {
-    BigIcon(Icons.Filled.CheckCircle)
+    BigIcon(PicksetIcons.Collection)
     Title("Willkommen bei Pickset")
     Body(
         "Pickset findet ähnliche Fotos in deiner Galerie, zeigt sie nebeneinander mit gleichem Zoom " +
@@ -184,7 +177,7 @@ private fun WelcomeStep() {
     )
     Spacer(Modifier.height(20.dp))
     FeatureRow(
-        Icons.Filled.Lock,
+        PicksetIcons.Lock,
         "Alles bleibt auf deinem Handy",
         "Pickset hat keinen Internetzugriff. Fotos werden nur auf dem Gerät analysiert.",
     )
@@ -194,28 +187,28 @@ private fun WelcomeStep() {
 private fun HowStep() {
     Title("So funktioniert's")
     FeatureRow(
-        Icons.Filled.Search,
-        "Sets pro Tag",
-        "Fotos, die kurz nacheinander entstanden sind und sich ähneln, landen in einem Set.",
+        PicksetIcons.Collection,
+        "Kollektionen pro Tag",
+        "Fotos, die kurz nacheinander entstanden sind und sich ähneln, landen in einer Kollektion.",
     )
     FeatureRow(
-        Icons.Filled.Place,
+        PicksetIcons.Area,
         "Vergleichszoom",
-        "Alle Fotos eines Sets zeigen denselben Ausschnitt. Den wählst du in der Minikarte unten links: " +
+        "Alle Fotos einer Kollektion zeigen denselben Ausschnitt. Den wählst du in der Minikarte unten links: " +
             "Gesicht, ganzes Bild oder ein Bereich, mit 2×, 3× oder 5×.",
     )
     FeatureRow(
-        Icons.Filled.Star,
+        PicksetIcons.Tip,
         "Tipp",
         "Das schärfste Foto mit offenen Augen bekommt einen goldenen Rahmen.",
     )
     FeatureRow(
-        Icons.Filled.Warning,
+        PicksetIcons.Shaky,
         "Warnhinweise",
-        "„Unscharf“, „Verwackelt“ oder „Augen zu“ erscheinen direkt am Vorschaubild.",
+        "Symbole am Vorschaubild zeigen, wenn ein Foto unscharf oder verwackelt ist oder jemand die Augen zu hat.",
     )
     FeatureRow(
-        Icons.Filled.CheckCircle,
+        PicksetIcons.Check,
         "Behalten oder aufräumen",
         "Antippen wählt aus. Am Ende kopierst du die Auswahl in ein Album und löschst den Rest, " +
             "immer mit Bestätigung durch Android.",
@@ -240,7 +233,7 @@ private fun PhotosStep(onGranted: () -> Unit) {
         }
     }
 
-    BigIcon(Icons.Filled.Search)
+    BigIcon(PicksetIcons.Photos)
     Title("Zugriff auf deine Fotos")
     Body(
         "Damit Pickset ähnliche Fotos findet, muss es deine Galerie lesen dürfen. " +
@@ -277,7 +270,7 @@ private fun LocationStep(onDone: () -> Unit) {
     val context = LocalContext.current
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onDone() }
 
-    BigIcon(Icons.Filled.Place)
+    BigIcon(PicksetIcons.Location)
     Title("Aufnahmeort behalten")
     Body(
         "Optional: Wenn du behaltene Fotos ins Album „Pickset“ kopierst, entfernt Android ohne diese " +
@@ -306,7 +299,7 @@ fun PermissionScreen(onRequest: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        BigIcon(Icons.Filled.Search)
+        BigIcon(PicksetIcons.Photos)
         Text("Kein Zugriff auf Fotos", fontSize = 26.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         Body("Pickset braucht Zugriff auf deine Galerie, um ähnliche Fotos zu finden. Alles bleibt auf dem Gerät.")
         Button(onClick = onRequest) { Text("Fotos freigeben") }

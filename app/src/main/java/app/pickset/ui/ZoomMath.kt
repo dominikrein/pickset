@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
@@ -15,10 +16,10 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-enum class ZoomMode(val label: String) {
-    FACE("Gesicht"),
-    FULL("Ganz"),
-    AREA("Bereich"),
+enum class ZoomMode(val label: String, val icon: ImageVector) {
+    FACE("Gesicht", PicksetIcons.Face),
+    FULL("Ganzes Bild", PicksetIcons.Full),
+    AREA("Bereich", PicksetIcons.Area),
 }
 
 val ZOOM_LEVELS = listOf(2f, 3f, 5f)

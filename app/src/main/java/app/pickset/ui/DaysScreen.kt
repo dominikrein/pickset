@@ -56,8 +56,8 @@ private fun statusText(stats: DayStats?): String = when {
     stats == null -> "Wird sortiert …"
     stats.openSets == 0 -> "Fertig"
     stats.singleOpen -> "1 Foto zu prüfen"
-    stats.openSets == 1 -> "Noch 1 Set"
-    else -> "Noch ${stats.openSets} Sets"
+    stats.openSets == 1 -> "Noch 1 Kollektion"
+    else -> "Noch ${stats.openSets} Kollektionen"
 }
 
 @Composable

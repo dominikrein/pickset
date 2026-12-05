@@ -52,7 +52,7 @@ fun SummaryScreen(vm: AppViewModel, day: Day) {
             if (vm.sets.isEmpty()) {
                 Text("An diesem Tag gibt es keine Fotos.", color = Muted)
             } else {
-                StatRow("Sets", vm.sets.size)
+                StatRow("Kollektionen", vm.sets.size)
             }
             StatRow("Behalten", summary.picks.size)
             StatRow("Aussortiert", summary.rejects.size)
@@ -86,7 +86,7 @@ fun SummaryScreen(vm: AppViewModel, day: Day) {
             ) { Text("${summary.rejects.size} aussortierte Fotos löschen", color = TextPrimary) }
             if (vm.sets.isNotEmpty()) {
                 TextButton(onClick = { vm.openDay(day, fromStart = true) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Sets erneut durchgehen")
+                    Text("Kollektionen erneut durchgehen")
                 }
             }
         }

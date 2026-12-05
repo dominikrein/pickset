@@ -49,7 +49,7 @@ fun App(vm: AppViewModel = viewModel()) {
         // One-shot: not shown again after the activity is recreated.
         if (vm.undoPending) {
             vm.undoPending = false
-            val result = snackbar.showSnackbar("Set gespeichert", actionLabel = "Rückgängig")
+            val result = snackbar.showSnackbar("Kollektion gespeichert", actionLabel = "Rückgängig")
             if (result == SnackbarResult.ActionPerformed) vm.undo() else vm.dropUndo()
         }
     }

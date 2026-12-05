@@ -9,10 +9,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -25,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -45,7 +45,7 @@ fun TopBar(title: String, subtitle: String?, trailing: String?, onBack: () -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Zurück")
+            Icon(PicksetIcons.Back, contentDescription = "Zurück")
         }
         Text(title, fontSize = 24.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
         if (subtitle != null) {
@@ -70,16 +70,24 @@ fun Thumbnail(photo: Photo, modifier: Modifier = Modifier) {
     }
 }
 
+/** Segment with a text label, or an icon (the label is then its content description). */
+data class Segment(val label: String, val icon: ImageVector? = null)
+
 @Composable
-fun Segmented(labels: List<String>, selected: Int, enabled: Boolean = true, onSelect: (Int) -> Unit) {
+fun Segmented(items: List<Segment>, selected: Int, enabled: Boolean = true, onSelect: (Int) -> Unit) {
     Row(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(50))
             .background(Track)
             .padding(4.dp),
     ) {
-        labels.forEachIndexed { i, label ->
+        items.forEachIndexed { i, item ->
             val isSelected = i == selected && enabled
+            val color = when {
+                !enabled -> Muted.copy(alpha = 0.4f)
+                isSelected -> TextPrimary
+                else -> Muted
+            }
             Box(
                 Modifier.weight(1f)
                     .clip(RoundedCornerShape(50))
@@ -88,17 +96,17 @@ fun Segmented(labels: List<String>, selected: Int, enabled: Boolean = true, onSe
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(
-                    label,
-                    color = when {
-                        !enabled -> Muted.copy(alpha = 0.4f)
-                        isSelected -> TextPrimary
-                        else -> Muted
-                    },
-                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                    fontSize = 15.sp,
-                    maxLines = 1,
-                )
+                if (item.icon != null) {
+                    Icon(item.icon, contentDescription = item.label, tint = color, modifier = Modifier.size(22.dp))
+                } else {
+                    Text(
+                        item.label,
+                        color = color,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

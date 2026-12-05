@@ -1,35 +1,35 @@
 # Pickset
 
-Android-App, die ähnliche Fotos deiner Galerie zu Sets gruppiert und sie nebeneinander mit synchronem Zoom vergleicht, damit du schnell die besten behältst. Kostenlos, Open Source und komplett offline: Die App hat keine Internet-Berechtigung, alle Fotos bleiben auf dem Gerät.
+Android-App, die ähnliche Fotos deiner Galerie zu Kollektionen gruppiert und sie nebeneinander mit synchronem Zoom vergleicht, damit du schnell die besten behältst. Kostenlos, Open Source und komplett offline: Die App hat keine Internet-Berechtigung, alle Fotos bleiben auf dem Gerät.
 
 ## Screenshots
 
 <p>
   <img src="docs/screenshots/days.png" width="240" alt="Tagesliste">
-  <img src="docs/screenshots/set_face.png" width="240" alt="Set mit Gesichtszoom">
-  <img src="docs/screenshots/set_area.png" width="240" alt="Set mit Bereichszoom">
+  <img src="docs/screenshots/set_face.png" width="240" alt="Kollektion mit Gesichtszoom">
+  <img src="docs/screenshots/set_area.png" width="240" alt="Kollektion mit Bereichszoom">
 </p>
 <p>
   <img src="docs/screenshots/onboarding.png" width="240" alt="Einführung">
   <img src="docs/screenshots/days_light.png" width="240" alt="Tagesliste hell">
-  <img src="docs/screenshots/set_light.png" width="240" alt="Set hell">
+  <img src="docs/screenshots/set_light.png" width="240" alt="Kollektion hell">
 </p>
 
 Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
 
 ## Funktionen
 
-- **Tage und Sets:** Fotos werden nach Aufnahmetag sortiert. Aufnahmen, die kurz nacheinander entstanden sind und sich ähneln, landen im selben Set; Einzelfotos bilden ein eigenes Set. Jeder Tag zeigt Fortschritt und offene Sets.
-- **Synchroner Vergleichszoom:** Alle Fotos eines Sets zeigen immer denselben Zoom.
+- **Tage und Kollektionen:** Fotos werden nach Aufnahmetag sortiert. Aufnahmen, die kurz nacheinander entstanden sind und sich ähneln, landen in derselben Kollektion; Einzelfotos bilden eine eigene. Jeder Tag zeigt Fortschritt und offene Kollektionen.
+- **Synchroner Vergleichszoom:** Alle Fotos einer Kollektion zeigen immer denselben Zoom. Die Modi wählst du über Symbole:
   - *Gesicht:* jedes Foto zentriert auf die Gesichter, in der Minikarte lässt sich eine Person antippen
   - *Ganz:* komplettes Bild
   - *Bereich:* dieselbe Bildstelle in allen Fotos
   - Zoomstufen 2×, 3×, 5×; den Ausschnitt wählst du in der Minikarte unten links
   - Doppeltippen auf ein Foto zoomt alle auf diese Stelle, zwei Finger verschieben und zoomen alle gemeinsam
 - **Tipp:** Schärfe, offene Augen und Lächeln werden auf dem Gerät bewertet (ML Kit), das beste Foto bekommt einen goldenen Rahmen.
-- **Warnhinweise:** Vorschaubilder zeigen bei Bedarf „Unscharf“, „Verwackelt“ oder „Augen zu“.
+- **Warnhinweise:** Symbole am Vorschaubild zeigen, wenn ein Foto unscharf oder verwackelt ist oder jemand die Augen zu hat.
 - **Scharfer Zoom:** Bei starker Vergrößerung wird der sichtbare Ausschnitt direkt aus dem Originalfoto geladen, damit sich Schärfe wirklich vergleichen lässt.
-- **Auswählen:** Antippen wählt aus, „Weiter“ speichert das Set (mit Rückgängig), „Überspringen“ lässt es offen.
+- **Auswählen:** Antippen wählt aus, „Weiter“ speichert die Kollektion (mit Rückgängig), „Überspringen“ lässt es offen.
 - **Hell und Dunkel:** folgt automatisch der Systemeinstellung.
 - **Aufräumen:** Behaltene Fotos ins Album `Pictures/Pickset` kopieren (inklusive Standortdaten, wenn der Zugriff darauf erlaubt ist), aussortierte löschen (immer mit Bestätigung durch Android).
 
@@ -59,10 +59,10 @@ Das Release-Build ist mit dem Debug-Schlüssel signiert, damit es sich direkt in
 
 - `app/src/main/java/app/pickset/`
   - `AppViewModel.kt`: Zustand, Navigation, Entscheidungen, Zoom
-  - `analysis/`: Gesichtserkennung, Schärfe, Bild-Hash, Gruppierung in Sets
+  - `analysis/`: Gesichtserkennung, Schärfe, Bild-Hash, Gruppierung in Kollektionen
   - `data/`: MediaStore-Zugriff, Album-Export, gespeicherte Entscheidungen
   - `image/`: Laden und Cachen der Bilder
-  - `ui/`: Compose-Oberfläche (Einführung, Tage, Set mit Zoom-Panel, Zusammenfassung)
+  - `ui/`: Compose-Oberfläche (Einführung, Tage, Kollektion mit Zoom-Panel, Zusammenfassung, eigene Icons)
 - `app/src/test/`: Screenshot-Tests (Roborazzi) mit synthetischen Beispielbildern
 - `tools/make_demo_images.py`: erzeugt die Beispielbilder (gezeichnet, keine echten Personen)
 

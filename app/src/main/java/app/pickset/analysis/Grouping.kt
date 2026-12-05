@@ -42,7 +42,7 @@ fun pickBest(items: List<Pair<Long, PhotoAnalysis>>): Long? {
     }?.first
 }
 
-/** Quality problems shown as warnings on a photo tile. */
+/** Quality problems shown as warning icons on a photo tile; the label is the content description. */
 enum class Warning(val label: String) {
     BLURRY("Unscharf"),
     SHAKY("Verwackelt"),

@@ -6,7 +6,20 @@ import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -21,7 +34,15 @@ import app.pickset.data.Decision
 import app.pickset.data.Photo
 import app.pickset.image.BitmapLoader
 import app.pickset.ui.Background
+import app.pickset.analysis.Warning
+import app.pickset.ui.Coral
 import app.pickset.ui.DaysScreen
+import app.pickset.ui.Muted
+import app.pickset.ui.Panel
+import app.pickset.ui.PicksetIcons
+import app.pickset.ui.Segment
+import app.pickset.ui.Segmented
+import app.pickset.ui.WarningBadge
 import app.pickset.ui.Onboarding
 import app.pickset.ui.PicksetTheme
 import app.pickset.ui.SetScreen
@@ -103,6 +124,9 @@ class ScreenshotTest {
     }
 
     @Test
+    fun icons() = capture("icons") { IconSheet() }
+
+    @Test
     fun onboarding() = capture("onboarding") { Onboarding(onFinish = {}) }
 
     @Test
@@ -147,6 +171,39 @@ class ScreenshotTest {
     fun summary() {
         vm.showDemoSummary(yesterday)
         capture("summary") { SummaryScreen(vm, yesterday) }
+    }
+
+    /** All app icons on one page: plain, as warning badges and inside the mode switch. */
+    @Composable
+    private fun IconSheet() {
+        val items = listOf(
+            PicksetIcons.Face to "Gesicht", PicksetIcons.Full to "Ganzes Bild", PicksetIcons.Area to "Bereich",
+            PicksetIcons.Blurry to "Unscharf", PicksetIcons.Shaky to "Verwackelt", PicksetIcons.EyesClosed to "Augen zu",
+            PicksetIcons.Tip to "Tipp", PicksetIcons.Check to "Auswahl", PicksetIcons.Back to "Zurück",
+            PicksetIcons.Collection to "Kollektion", PicksetIcons.Photos to "Fotos", PicksetIcons.Lock to "Offline",
+            PicksetIcons.Location to "Aufnahmeort",
+        )
+        Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Text("Icons", fontSize = 26.sp)
+            items.chunked(3).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { (icon, label) ->
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).background(Panel),
+                                contentAlignment = Alignment.Center,
+                            ) { Icon(icon, contentDescription = null, tint = Coral, modifier = Modifier.size(28.dp)) }
+                            Text(label, fontSize = 13.sp, color = Muted, modifier = Modifier.padding(top = 6.dp))
+                        }
+                    }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            Text("Am Vorschaubild", fontSize = 16.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Warning.entries.forEach { WarningBadge(it) } }
+            Text("Zoom-Panel", fontSize = 16.sp)
+            Segmented(ZoomMode.entries.map { Segment(it.label, it.icon) }, selected = 0) {}
+        }
     }
 
     private fun capture(name: String, dark: Boolean = true, content: @Composable () -> Unit) {
