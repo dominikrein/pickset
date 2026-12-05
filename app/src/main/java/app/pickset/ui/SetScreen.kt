@@ -1,5 +1,19 @@
 package app.pickset.ui
 
+import android.graphics.RectF
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import kotlinx.coroutines.delay
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.roundToInt
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -27,6 +41,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -55,6 +70,8 @@ import androidx.compose.ui.unit.sp
 import app.pickset.AppViewModel
 import app.pickset.analysis.FaceBox
 import app.pickset.analysis.PhotoAnalysis
+import app.pickset.analysis.Warning
+import app.pickset.analysis.warningsFor
 import app.pickset.data.Photo
 import app.pickset.image.BitmapLoader
 
@@ -81,33 +98,39 @@ fun SetScreen(vm: AppViewModel) {
             trackColor = Track,
             strokeCap = StrokeCap.Round,
         )
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(
-                when {
-                    set.size == 1 -> 1
-                    set.size <= 4 -> 2
-                    else -> 3
-                },
-            ),
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            items(set, key = { it.id }) { photo ->
-                PhotoTile(
-                    photo = photo,
-                    analysis = vm.analyses[photo.id],
-                    selected = photo.id in vm.selection,
-                    best = photo.id == vm.bestId,
-                    mode = vm.zoomMode,
-                    zoom = vm.zoom,
-                    center = vm.center,
-                    faceTarget = vm.faceTarget,
-                    onToggle = { vm.toggle(photo.id) },
-                    onTransform = vm::transform,
-                    onFocus = vm::focusAt,
-                )
+        // New grid state per set, so every set starts scrolled to the top.
+        key(vm.setIndex) {
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(
+                    when {
+                        set.size == 1 -> 1
+                        set.size <= 4 -> 2
+                        else -> 3
+                    },
+                ),
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                val maxSharpness = set.maxOf { vm.analyses[it.id]?.sharpness ?: 0f }
+                items(set, key = { it.id }) { photo ->
+                    val analysis = vm.analyses[photo.id]
+                    PhotoTile(
+                        photo = photo,
+                        analysis = analysis,
+                        warnings = analysis?.let { warningsFor(it, maxSharpness) }.orEmpty(),
+                        selected = photo.id in vm.selection,
+                        best = photo.id == vm.bestId,
+                        mode = vm.zoomMode,
+                        zoom = vm.zoom,
+                        center = vm.center,
+                        faceTarget = vm.faceTarget,
+                        onToggle = { vm.toggle(photo.id) },
+                        onTransform = vm::transform,
+                        onFocus = vm::focusAt,
+                    )
+                }
             }
         }
         ZoomPanel(vm, set)
@@ -165,6 +188,7 @@ private class TileState(
 private fun PhotoTile(
     photo: Photo,
     analysis: PhotoAnalysis?,
+    warnings: List<Warning>,
     selected: Boolean,
     best: Boolean,
     mode: ZoomMode,
@@ -176,15 +200,42 @@ private fun PhotoTile(
     onFocus: (Offset) -> Unit,
 ) {
     val context = LocalContext.current
+    var failed by remember(photo.id) { mutableStateOf(false) }
     val image by produceState<ImageBitmap?>(null, photo.id) {
-        value = BitmapLoader.load(context, photo.uri)?.asImageBitmap()
+        val bitmap = BitmapLoader.load(context, photo.uri)
+        failed = bitmap == null
+        value = bitmap?.asImageBitmap()
     }
     val faces = analysis?.faces
+    var tileSize by remember { mutableStateOf(IntSize.Zero) }
+    val base = image
+    val window = if (base != null && tileSize.width > 0 && tileSize.height > 0) {
+        computeWindow(base.width, base.height, tileSize.width.toFloat() / tileSize.height, mode, zoom, center, faces, faceTarget)
+    } else {
+        null
+    }
+    // When zoomed beyond the base bitmap, decode the visible part from the original file.
+    val regionRect = if (base != null && window != null && window.width < tileSize.width) {
+        RectF(
+            floor3(window.left / base.width),
+            floor3(window.top / base.height),
+            ceil3((window.left + window.width) / base.width),
+            ceil3((window.top + window.height) / base.height),
+        )
+    } else {
+        null
+    }
+    val region by produceState<Pair<RectF, ImageBitmap>?>(null, regionRect, tileSize.width) {
+        val rect = regionRect ?: return@produceState
+        delay(150) // wait until a gesture settles
+        BitmapLoader.region(context, photo.uri, rect, tileSize.width)?.let { value = rect to it.asImageBitmap() }
+    }
     val state by rememberUpdatedState(TileState(image, mode, zoom, center, faces, faceTarget, onToggle, onTransform, onFocus))
     val shape = RoundedCornerShape(18.dp)
 
     Box(
         Modifier.aspectRatio(1f)
+            .onSizeChanged { tileSize = it }
             .clip(shape)
             .background(Track)
             .then(
@@ -236,15 +287,69 @@ private fun PhotoTile(
                 }
             },
     ) {
-        val img = image
-        if (img == null) {
-            CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp, color = Muted)
-        } else {
-            Canvas(Modifier.fillMaxSize()) {
-                drawPhoto(img, computeWindow(img.width, img.height, size.width / size.height, mode, zoom, center, faces, faceTarget))
+        when {
+            base != null -> Canvas(Modifier.fillMaxSize()) {
+                drawPhoto(base, window)
+                val sharp = region
+                if (window != null && sharp != null && sharp.first == regionRect) {
+                    drawRegion(sharp.second, sharp.first, window, base.width, base.height)
+                }
             }
+            failed -> Text(
+                "Foto kann nicht\ngeladen werden",
+                color = Muted,
+                fontSize = 12.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.Center),
+            )
+            else -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp, color = Muted)
         }
         SelectionMark(selected, Modifier.align(Alignment.TopEnd).padding(10.dp))
+        if (warnings.isNotEmpty()) {
+            Column(
+                Modifier.align(Alignment.BottomStart).padding(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                warnings.forEach { WarningBadge(it) }
+            }
+        }
+    }
+}
+
+private fun floor3(v: Float) = (floor(v * 1000f) / 1000f).coerceIn(0f, 1f)
+
+private fun ceil3(v: Float) = (ceil(v * 1000f) / 1000f).coerceIn(0f, 1f)
+
+/** Draws a sharp region decode over the tile, placed exactly where the window shows it. */
+private fun DrawScope.drawRegion(img: ImageBitmap, rect: RectF, win: Window, bw: Int, bh: Int) {
+    val wl = win.left / bw
+    val wt = win.top / bh
+    val ww = win.width / bw
+    val wh = win.height / bh
+    val left = (rect.left - wl) / ww * size.width
+    val top = (rect.top - wt) / wh * size.height
+    val width = rect.width() / ww * size.width
+    val height = rect.height() / wh * size.height
+    drawImage(
+        image = img,
+        srcOffset = IntOffset.Zero,
+        srcSize = IntSize(img.width, img.height),
+        dstOffset = IntOffset(left.roundToInt(), top.roundToInt()),
+        dstSize = IntSize(width.roundToInt().coerceAtLeast(1), height.roundToInt().coerceAtLeast(1)),
+        filterQuality = FilterQuality.High,
+    )
+}
+
+@Composable
+private fun WarningBadge(warning: Warning) {
+    Row(
+        Modifier.clip(RoundedCornerShape(50))
+            .background(Background.copy(alpha = 0.82f))
+            .padding(start = 5.dp, end = 7.dp, top = 3.dp, bottom = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Filled.Warning, contentDescription = null, tint = Amber, modifier = Modifier.size(13.dp))
+        Text(warning.label, color = Color.White, fontSize = 11.sp, maxLines = 1, modifier = Modifier.padding(start = 3.dp))
     }
 }
 

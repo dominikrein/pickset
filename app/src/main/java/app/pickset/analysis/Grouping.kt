@@ -8,14 +8,21 @@ private const val MAX_GAP_MS = 120_000L
 /** Max dHash bit distance between neighbouring shots of the same set. */
 private const val MAX_HASH_DISTANCE = 24
 
+/** Upper bound so long series (e.g. a photo every minute at an event) do not chain into one huge set. */
+private const val MAX_SET_SIZE = 24
+
 /** Groups photos (sorted ascending by time) into sets of similar shots; singles form their own set. */
 fun groupIntoSets(photos: List<Photo>, hashes: Map<Long, Long?>): List<List<Photo>> {
     val groups = mutableListOf<MutableList<Photo>>()
     for (photo in photos) {
-        val previous = groups.lastOrNull()?.last()
+        val group = groups.lastOrNull()
+        val previous = group?.last()
+        // Compare with the previous and the first shot, so a slowly drifting scene starts a new set.
         val similar = previous != null &&
+            group.size < MAX_SET_SIZE &&
             photo.takenAt - previous.takenAt <= MAX_GAP_MS &&
-            hashDistance(hashes[photo.id], hashes[previous.id]) <= MAX_HASH_DISTANCE
+            hashDistance(hashes[photo.id], hashes[previous.id]) <= MAX_HASH_DISTANCE &&
+            hashDistance(hashes[photo.id], hashes[group.first().id]) <= MAX_HASH_DISTANCE * 3 / 2
         if (similar) groups.last().add(photo) else groups.add(mutableListOf(photo))
     }
     return groups
@@ -33,4 +40,28 @@ fun pickBest(items: List<Pair<Long, PhotoAnalysis>>): Long? {
             0.35f * (a.eyesOpen ?: 0.5f) +
             0.20f * (a.smile ?: 0.5f)
     }?.first
+}
+
+/** Quality problems shown as warnings on a photo tile. */
+enum class Warning(val label: String) {
+    BLURRY("Unscharf"),
+    SHAKY("Verwackelt"),
+    EYES_CLOSED("Augen zu"),
+}
+
+// Laplacian variance (on a ~400 px crop) below this is blurry regardless of the set.
+private const val BLUR_ABSOLUTE = 30f
+
+// Much softer than the sharpest photo of the same set.
+private const val BLUR_RELATIVE = 0.4f
+
+private const val SHAKE_RATIO = 1.6f
+private const val EYES_CLOSED = 0.3f
+
+/** Warnings for one photo; [maxSharpness] is the sharpest photo of its set. */
+fun warningsFor(a: PhotoAnalysis, maxSharpness: Float): List<Warning> = buildList {
+    val blurry = a.sharpness < BLUR_ABSOLUTE ||
+        (maxSharpness > 0f && a.sharpness / maxSharpness < BLUR_RELATIVE)
+    if (blurry) add(if (a.shakeRatio >= SHAKE_RATIO) Warning.SHAKY else Warning.BLURRY)
+    if (a.eyesOpen != null && a.eyesOpen < EYES_CLOSED) add(Warning.EYES_CLOSED)
 }

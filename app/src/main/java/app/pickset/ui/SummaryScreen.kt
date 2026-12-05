@@ -68,12 +68,18 @@ fun SummaryScreen(vm: AppViewModel, day: Day) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(
                 onClick = { vm.exportPicked(day) },
-                enabled = summary.picks.isNotEmpty(),
+                enabled = summary.picks.isNotEmpty() && !vm.exporting,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text("Behaltene ins Album „Pickset“ kopieren") }
             OutlinedButton(
                 onClick = {
-                    vm.deleteRequest(day)?.let { deleteLauncher.launch(IntentSenderRequest.Builder(it).build()) }
+                    vm.deleteRequest(day)?.let {
+                        try {
+                            deleteLauncher.launch(IntentSenderRequest.Builder(it).build())
+                        } catch (e: Exception) {
+                            vm.onDeleteCancelled()
+                        }
+                    }
                 },
                 enabled = summary.rejects.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth().height(52.dp),

@@ -41,15 +41,17 @@ private fun photoPermissions(): Array<String> = when {
     Build.VERSION.SDK_INT >= 34 -> arrayOf(
         Manifest.permission.READ_MEDIA_IMAGES,
         Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+        Manifest.permission.ACCESS_MEDIA_LOCATION,
     )
-    Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
-    else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+    Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.ACCESS_MEDIA_LOCATION)
+    else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.ACCESS_MEDIA_LOCATION)
 }
 
 private fun isGranted(context: Context, permission: String) =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
-private fun hasPhotoPermission(context: Context) = photoPermissions().any { isGranted(context, it) }
+private fun hasPhotoPermission(context: Context) =
+    photoPermissions().filter { it != Manifest.permission.ACCESS_MEDIA_LOCATION }.any { isGranted(context, it) }
 
 /** Android 14+: the user shared only selected photos. */
 private fun hasPartialAccess(context: Context) = Build.VERSION.SDK_INT >= 34 &&
@@ -77,9 +79,11 @@ fun App(vm: AppViewModel = viewModel()) {
 
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(vm.undoToken) {
-        if (vm.undoToken > 0) {
+        // One-shot: not shown again after the activity is recreated.
+        if (vm.undoPending) {
+            vm.undoPending = false
             val result = snackbar.showSnackbar("Set gespeichert", actionLabel = "Rückgängig")
-            if (result == SnackbarResult.ActionPerformed) vm.undo()
+            if (result == SnackbarResult.ActionPerformed) vm.undo() else vm.dropUndo()
         }
     }
     LaunchedEffect(vm.message) {

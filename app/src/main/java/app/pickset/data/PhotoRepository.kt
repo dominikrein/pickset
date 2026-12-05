@@ -1,13 +1,17 @@
 package app.pickset.data
 
+import android.Manifest
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.IntentSender
+import android.content.pm.PackageManager
 import android.provider.MediaStore
 import android.util.Log
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.InputStream
 import java.time.Instant
 import java.time.ZoneId
 
@@ -71,7 +75,7 @@ class PhotoRepository(private val context: Context) {
             }
             val target = resolver.insert(IMAGES_URI, values) ?: continue
             try {
-                resolver.openInputStream(photo.uri).use { input ->
+                openOriginal(photo).use { input ->
                     resolver.openOutputStream(target).use { output ->
                         requireNotNull(input).copyTo(requireNotNull(output))
                     }
@@ -88,6 +92,20 @@ class PhotoRepository(private val context: Context) {
             }
         }
         copied
+    }
+
+    /** Original bytes incl. GPS data if ACCESS_MEDIA_LOCATION is granted, else the redacted stream. */
+    private fun openOriginal(photo: Photo): InputStream? {
+        val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_MEDIA_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            try {
+                return resolver.openInputStream(MediaStore.setRequireOriginal(photo.uri))
+            } catch (e: Exception) {
+                Log.w(TAG, "Original not available for ${photo.id}", e)
+            }
+        }
+        return resolver.openInputStream(photo.uri)
     }
 
     /** System dialog that asks the user to confirm deletion. */

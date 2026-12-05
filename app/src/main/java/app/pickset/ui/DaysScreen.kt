@@ -22,7 +22,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -124,7 +125,11 @@ private fun SectionHeader(text: String) {
 
 @Composable
 private fun DayCard(vm: AppViewModel, day: Day) {
-    LaunchedEffect(day.date, day.photos.size) { vm.ensureSets(day) }
+    val idsKey = remember(day) { day.photos.map { it.id }.hashCode() }
+    DisposableEffect(day.date, idsKey) {
+        vm.ensureSets(day)
+        onDispose { vm.releaseSets(day) }
+    }
     val stats = vm.stats(day)
     val done = stats != null && stats.openSets == 0
     val shape = RoundedCornerShape(24.dp)

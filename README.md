@@ -12,8 +12,10 @@ Android-App, die ähnliche Fotos deiner Galerie zu Sets gruppiert und sie nebene
   - Zoomstufen 2×, 3×, 5×; den Ausschnitt wählst du in der Minikarte unten links
   - Doppeltippen auf ein Foto zoomt alle auf diese Stelle, zwei Finger verschieben und zoomen alle gemeinsam
 - **Tipp:** Schärfe, offene Augen und Lächeln werden auf dem Gerät bewertet (ML Kit), das beste Foto bekommt einen goldenen Rahmen.
+- **Warnhinweise:** Vorschaubilder zeigen bei Bedarf „Unscharf“, „Verwackelt“ oder „Augen zu“.
+- **Scharfer Zoom:** Bei starker Vergrößerung wird der sichtbare Ausschnitt direkt aus dem Originalfoto geladen, damit sich Schärfe wirklich vergleichen lässt.
 - **Auswählen:** Antippen wählt aus, „Weiter“ speichert das Set (mit Rückgängig), „Überspringen“ lässt es offen.
-- **Aufräumen:** Behaltene Fotos ins Album `Pictures/Pickset` kopieren, aussortierte löschen (immer mit Bestätigung durch Android).
+- **Aufräumen:** Behaltene Fotos ins Album `Pictures/Pickset` kopieren (inklusive Standortdaten, wenn der Zugriff darauf erlaubt ist), aussortierte löschen (immer mit Bestätigung durch Android).
 
 ## Installation
 

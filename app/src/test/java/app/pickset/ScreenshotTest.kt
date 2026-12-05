@@ -64,6 +64,9 @@ class ScreenshotTest {
         val analyses = mutableMapOf<Long, PhotoAnalysis>()
 
         trip = (1..5).map { photo("trip_$it.jpg", today, it, analyses) }
+        // Show the warning badges: closed eyes on the first shot, camera shake on the fourth.
+        analyses[trip[0].id] = analyses.getValue(trip[0].id).copy(eyesOpen = 0.1f)
+        analyses[trip[3].id] = analyses.getValue(trip[3].id).copy(sharpness = 20f, shakeRatio = 2.2f)
         val lake = listOf(photo("lake_1.jpg", today, 10, analyses), photo("lake_2.jpg", today, 11, analyses))
         val forestToday = photo("forest.jpg", today, 20, analyses)
         tripDay = Day(today, trip + lake + forestToday)
@@ -152,7 +155,7 @@ class ScreenshotTest {
                 FaceBox(b.getDouble(0).toFloat(), b.getDouble(1).toFloat(), b.getDouble(2).toFloat(), b.getDouble(3).toFloat())
             }
         }.orEmpty()
-        analyses[id] = PhotoAnalysis(boxes, sharpness = 1f, eyesOpen = null, smile = null)
+        analyses[id] = PhotoAnalysis(boxes, sharpness = 200f, eyesOpen = 0.95f.takeIf { boxes.isNotEmpty() }, smile = null)
         val takenAt = date.atTime(10, minute).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
         return Photo(id, uri, takenAt, "image/jpeg", file)
     }

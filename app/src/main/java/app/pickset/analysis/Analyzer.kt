@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -30,6 +31,8 @@ data class FaceBox(val left: Float, val top: Float, val right: Float, val bottom
 data class PhotoAnalysis(
     val faces: List<FaceBox>,
     val sharpness: Float,
+    /** Ratio of the stronger to the weaker gradient direction; high values hint at camera shake. */
+    val shakeRatio: Float = 1f,
     /** Lowest eye-open probability over all faces, null without faces. */
     val eyesOpen: Float?,
     /** Average smile probability, null without faces. */
@@ -106,10 +109,11 @@ class Analyzer(private val context: Context) {
             if (l != null && r != null) min(l, r) else null
         }
         val smiles = faces.mapNotNull { it.smilingProbability }
-        val sharpness = withContext(Dispatchers.Default) { sharpness(bitmap, boxes.focusBox()) }
+        val (sharpness, shakeRatio) = withContext(Dispatchers.Default) { sharpness(bitmap, boxes.focusBox()) }
         val result = PhotoAnalysis(
             faces = boxes,
             sharpness = sharpness,
+            shakeRatio = shakeRatio,
             eyesOpen = eyes.minOrNull(),
             smile = if (smiles.isEmpty()) null else smiles.average().toFloat(),
         )
@@ -138,8 +142,11 @@ class Analyzer(private val context: Context) {
         }
     }
 
-    /** Variance of the Laplacian, computed on the face region if there is one. */
-    private fun sharpness(src: Bitmap, region: FaceBox?): Float {
+    /**
+     * Variance of the Laplacian (sharpness) and the ratio of horizontal to vertical gradient
+     * energy (motion blur smears edges in one direction), on the face region if there is one.
+     */
+    private fun sharpness(src: Bitmap, region: FaceBox?): Pair<Float, Float> {
         var x = 0
         var y = 0
         var w = src.width
@@ -172,6 +179,8 @@ class Analyzer(private val context: Context) {
         val gray = FloatArray(pixels.size) { luma(pixels[it]) }
         var sum = 0.0
         var sumSq = 0.0
+        var gradX = 0.0
+        var gradY = 0.0
         var n = 0
         for (yy in 1 until sh - 1) {
             for (xx in 1 until sw - 1) {
@@ -179,12 +188,15 @@ class Analyzer(private val context: Context) {
                 val lap = gray[i - 1] + gray[i + 1] + gray[i - sw] + gray[i + sw] - 4f * gray[i]
                 sum += lap
                 sumSq += lap * lap
+                gradX += abs(gray[i + 1] - gray[i - 1])
+                gradY += abs(gray[i + sw] - gray[i - sw])
                 n++
             }
         }
-        if (n == 0) return 0f
+        if (n == 0) return 0f to 1f
         val mean = sum / n
-        return (sumSq / n - mean * mean).toFloat()
+        val ratio = (max(gradX, gradY) / min(gradX, gradY).coerceAtLeast(1e-3)).toFloat()
+        return (sumSq / n - mean * mean).toFloat() to ratio
     }
 
     private fun luma(c: Int): Float =
