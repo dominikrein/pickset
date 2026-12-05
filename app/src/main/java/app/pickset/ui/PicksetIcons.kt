@@ -90,18 +90,20 @@ object PicksetIcons {
         for ((x, y) in listOf(12f to 2.5f, 12f to 21.5f, 2.5f to 12f, 21.5f to 12f)) dot(x, y, 0.7f)
     }
 
-    /** Camera shake: the subject shows up twice. */
+    /** Camera shake: a person with zigzag motion lines on both sides. */
     val Shaky: ImageVector = icon("Shaky") {
         stroke {
-            moveTo(5f, 6f); lineTo(12f, 6f); quadTo(14f, 6f, 14f, 8f); lineTo(14f, 16f)
-            quadTo(14f, 18f, 12f, 18f); lineTo(5f, 18f); quadTo(3f, 18f, 3f, 16f); lineTo(3f, 8f)
-            quadTo(3f, 6f, 5f, 6f); close()
+            moveTo(12f, 4f)
+            arcTo(3f, 3f, 0f, true, true, 11.99f, 4f)
+            close()
         }
         stroke {
-            moveTo(14f, 6f); lineTo(19f, 6f); quadTo(21f, 6f, 21f, 8f); lineTo(21f, 16f)
-            quadTo(21f, 18f, 19f, 18f); lineTo(14f, 18f)
-            moveTo(10f, 6f); lineTo(10f, 4f)
-            moveTo(10f, 18f); lineTo(10f, 20f)
+            moveTo(7f, 20f)
+            curveTo(7f, 13f, 17f, 13f, 17f, 20f)
+        }
+        stroke {
+            moveTo(4f, 6f); lineTo(2f, 9f); lineTo(4f, 12f); lineTo(2f, 15f)
+            moveTo(20f, 6f); lineTo(22f, 9f); lineTo(20f, 12f); lineTo(22f, 15f)
         }
     }
 
