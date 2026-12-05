@@ -118,10 +118,10 @@ class ScreenshotTest {
         vm.showDemo(
             demoDays = listOf(tripDay, yesterday, cityDay, forestDay),
             demoSets = mapOf(
-                tripDay.date to listOf(trip, lake, listOf(forestToday)),
-                yesterday.date to beach.chunked(2) + listOf(listOf(beach.last())),
+                tripDay.date to listOf(trip, lake),
+                yesterday.date to beach.chunked(2),
                 cityDay.date to city.chunked(2),
-                forestDay.date to listOf(forestDay.photos),
+                forestDay.date to emptyList(),
             ),
             demoAnalyses = analyses,
             decisions = buildMap {

@@ -47,8 +47,8 @@ sealed interface Screen {
     data object Albums : Screen
 }
 
-/** Progress of a day: sets in total, sets with undecided photos, and whether the only open set is a single photo. */
-data class DayStats(val totalSets: Int, val openSets: Int, val singleOpen: Boolean)
+/** Progress of a day: sets in total and sets with undecided photos. */
+data class DayStats(val totalSets: Int, val openSets: Int)
 
 data class DaySummary(val picks: List<Photo>, val rejects: List<Photo>)
 
@@ -214,7 +214,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val all = daySets[day.date] ?: return null
         @Suppress("UNUSED_VARIABLE") val version = storeVersion // recompose when decisions change
         val open = all.filter { set -> set.any { store.get(it.id) == null } }
-        return DayStats(all.size, open.size, open.size == 1 && open[0].size == 1)
+        return DayStats(all.size, open.size)
     }
 
     fun openDay(day: Day, fromStart: Boolean = false) {

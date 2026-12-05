@@ -52,7 +52,7 @@ fun SummaryScreen(vm: AppViewModel, day: Day) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (vm.sets.isEmpty()) {
-                Text("An diesem Tag gibt es keine Fotos.", color = Muted)
+                Text("An diesem Tag gibt es keine ähnlichen Fotos.", color = Muted)
             } else {
                 StatRow("Kollektionen", vm.sets.size)
             }

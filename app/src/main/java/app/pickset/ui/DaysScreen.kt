@@ -55,8 +55,8 @@ private fun dayLabel(date: LocalDate): String {
 
 private fun statusText(stats: DayStats?): String = when {
     stats == null -> "Wird sortiert …"
+    stats.totalSets == 0 -> "Keine Dubletten"
     stats.openSets == 0 -> "Fertig"
-    stats.singleOpen -> "1 Foto zu prüfen"
     stats.openSets == 1 -> "Noch 1 Kollektion"
     else -> "Noch ${stats.openSets} Kollektionen"
 }
@@ -164,12 +164,35 @@ private fun DayCard(vm: AppViewModel, day: Day) {
         Thumbnail(day.photos.last(), Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(dayLabel(day.date), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // Date and action share the first row so the status below gets the full width.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    dayLabel(day.date),
+                    fontSize = 18.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (stats != null && stats.totalSets > 0) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(
+                        Modifier.clip(RoundedCornerShape(50))
+                            .background(Coral.copy(alpha = 0.16f))
+                            .clickable { vm.openDay(day, fromStart = done) }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    ) {
+                        Text(if (done) "Ansehen" else "Weiterpicken", color = Coral, fontSize = 14.sp)
+                    }
+                }
+            }
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(
                 progress = {
-                    if (stats == null || stats.totalSets == 0) 0f
-                    else (stats.totalSets - stats.openSets).toFloat() / stats.totalSets
+                    when {
+                        stats == null -> 0f
+                        stats.totalSets == 0 -> 1f
+                        else -> (stats.totalSets - stats.openSets).toFloat() / stats.totalSets
+                    }
                 },
                 modifier = Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)),
                 color = Coral,
@@ -177,24 +200,13 @@ private fun DayCard(vm: AppViewModel, day: Day) {
                 strokeCap = StrokeCap.Round,
             )
             Spacer(Modifier.height(8.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    statusText(stats),
-                    color = if (done) Muted else Coral,
-                    fontSize = 15.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
-                Box(
-                    Modifier.clip(RoundedCornerShape(50))
-                        .background(Coral.copy(alpha = 0.16f))
-                        .clickable { vm.openDay(day, fromStart = done) }
-                        .padding(horizontal = 14.dp, vertical = 8.dp),
-                ) {
-                    Text(if (done) "Ansehen" else "Weiterpicken", color = Coral, fontSize = 14.sp)
-                }
-            }
+            Text(
+                statusText(stats),
+                color = if (done) Muted else Coral,
+                fontSize = 15.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

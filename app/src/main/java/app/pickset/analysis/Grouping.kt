@@ -11,7 +11,7 @@ private const val MAX_HASH_DISTANCE = 24
 /** Upper bound so long series (e.g. a photo every minute at an event) do not chain into one huge set. */
 private const val MAX_SET_SIZE = 24
 
-/** Groups photos (sorted ascending by time) into sets of similar shots; singles form their own set. */
+/** Groups photos (sorted ascending by time) into sets of similar shots; single photos are left out (nothing to compare). */
 fun groupIntoSets(photos: List<Photo>, hashes: Map<Long, Long?>): List<List<Photo>> {
     val groups = mutableListOf<MutableList<Photo>>()
     for (photo in photos) {
@@ -25,7 +25,7 @@ fun groupIntoSets(photos: List<Photo>, hashes: Map<Long, Long?>): List<List<Phot
             hashDistance(hashes[photo.id], hashes[group.first().id]) <= MAX_HASH_DISTANCE * 3 / 2
         if (similar) groups.last().add(photo) else groups.add(mutableListOf(photo))
     }
-    return groups
+    return groups.filter { it.size > 1 }
 }
 
 private fun hashDistance(a: Long?, b: Long?): Int =
