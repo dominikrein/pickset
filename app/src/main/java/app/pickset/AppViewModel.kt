@@ -102,9 +102,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Face picked on the minimap in face mode; tiles follow the face nearest to it. */
     var faceTarget by mutableStateOf<Offset?>(null); private set
 
-    /** Increments on every saved set; [undoPending] makes the snackbar a one-shot event. */
-    var undoToken by mutableIntStateOf(0); private set
-    var undoPending = false
     var storeVersion by mutableIntStateOf(0); private set
     var message by mutableStateOf<String?>(null)
 
@@ -123,7 +120,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val preparing: Float?
         get() = if (loadingSets) buildProgress[currentDay?.date] ?: 0f else null
 
-    private var undoEntry: UndoEntry? = null
+    private var undoEntry by mutableStateOf<UndoEntry?>(null)
+
+    /** The last saved set can be restored (shown as an undo button in the top bar). */
+    val canUndo: Boolean get() = undoEntry != null
     private var openJob: Job? = null
     private var analysisJob: Job? = null
     private var pendingTrash: List<Photo> = emptyList()
@@ -277,8 +277,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         undoEntry = UndoEntry(day.date, setIndex, set.associate { it.id to store.get(it.id) }, selection)
         store.set(set.associate { it.id to if (it.id in selection) Decision.PICK else Decision.REJECT })
         storeVersion++
-        undoPending = true
-        undoToken++
         advance()
     }
 
@@ -296,11 +294,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.Review(day)
         startSet()
         selection = entry.selection
-    }
-
-    /** The undo snackbar disappeared without being used. */
-    fun dropUndo() {
-        undoEntry = null
     }
 
     private fun advance() {

@@ -39,7 +39,7 @@ import java.util.Locale
 val DAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE, d. MMMM yyyy", Locale.GERMAN)
 
 @Composable
-fun TopBar(title: String, subtitle: String?, trailing: String?, onBack: () -> Unit) {
+fun TopBar(title: String, subtitle: String?, trailing: String?, onBack: () -> Unit, onUndo: (() -> Unit)? = null) {
     Row(
         Modifier.fillMaxWidth().padding(start = 4.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -54,6 +54,11 @@ fun TopBar(title: String, subtitle: String?, trailing: String?, onBack: () -> Un
         }
         Spacer(Modifier.weight(1f))
         if (trailing != null) Text(trailing, color = Muted, fontSize = 14.sp)
+        if (onUndo != null) {
+            IconButton(onClick = onUndo, modifier = Modifier.padding(start = 4.dp)) {
+                Icon(PicksetIcons.Undo, contentDescription = "Letzte Kollektion rückgängig", tint = Coral)
+            }
+        }
     }
 }
 

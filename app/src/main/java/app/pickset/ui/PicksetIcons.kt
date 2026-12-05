@@ -146,6 +146,16 @@ object PicksetIcons {
         dot(12f, 16f, 1.5f)
     }
 
+    /** Undo: arrow turning back. */
+    val Undo: ImageVector = icon("Undo") {
+        stroke {
+            moveTo(8f, 4f); lineTo(4f, 8f); lineTo(8f, 12f)
+            moveTo(4f, 8f); lineTo(14.5f, 8f)
+            arcTo(5.5f, 5.5f, 0f, false, true, 14.5f, 19f)
+            lineTo(10f, 19f)
+        }
+    }
+
     /** Album: a folder. */
     val Album: ImageVector = icon("Album") {
         stroke {

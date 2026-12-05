@@ -88,6 +88,7 @@ fun SetScreen(vm: AppViewModel) {
             subtitle = if (set.size == 1) "1 Foto" else "${set.size} Fotos",
             trailing = "${vm.setIndex + 1} / ${vm.sets.size}",
             onBack = vm::backToDays,
+            onUndo = if (vm.canUndo) vm::undo else null,
         )
         LinearProgressIndicator(
             progress = { (vm.setIndex + 1f) / vm.sets.size },

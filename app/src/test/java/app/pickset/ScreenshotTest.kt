@@ -198,7 +198,7 @@ class ScreenshotTest {
             PicksetIcons.Blurry to "Unscharf", PicksetIcons.Shaky to "Verwackelt", PicksetIcons.EyesClosed to "Augen zu",
             PicksetIcons.Tip to "Tipp", PicksetIcons.Check to "Auswahl", PicksetIcons.Back to "Zurück",
             PicksetIcons.Collection to "Kollektion", PicksetIcons.Photos to "Fotos", PicksetIcons.Lock to "Offline",
-            PicksetIcons.Album to "Album", PicksetIcons.Trash to "Papierkorb",
+            PicksetIcons.Album to "Album", PicksetIcons.Trash to "Papierkorb", PicksetIcons.Undo to "Rückgängig",
         )
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text("Icons", fontSize = 26.sp)

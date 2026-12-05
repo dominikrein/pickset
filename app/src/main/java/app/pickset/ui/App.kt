@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,14 +44,6 @@ fun App(vm: AppViewModel = viewModel()) {
     }
 
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(vm.undoToken) {
-        // One-shot: not shown again after the activity is recreated.
-        if (vm.undoPending) {
-            vm.undoPending = false
-            val result = snackbar.showSnackbar("Kollektion gespeichert", actionLabel = "Rückgängig")
-            if (result == SnackbarResult.ActionPerformed) vm.undo() else vm.dropUndo()
-        }
-    }
     LaunchedEffect(vm.message) {
         vm.message?.let {
             snackbar.showSnackbar(it)

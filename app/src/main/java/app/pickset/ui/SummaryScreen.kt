@@ -46,7 +46,7 @@ fun SummaryScreen(vm: AppViewModel, day: Day) {
         if (it.resultCode == Activity.RESULT_OK) vm.onTrashed() else vm.onTrashCancelled()
     }
     Column(Modifier.fillMaxSize()) {
-        TopBar(DAY_FORMAT.format(day.date), null, null, vm::backToDays)
+        TopBar(DAY_FORMAT.format(day.date), null, null, vm::backToDays, onUndo = if (vm.canUndo) vm::undo else null)
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
