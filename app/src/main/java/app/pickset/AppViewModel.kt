@@ -217,6 +217,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return DayStats(all.size, open.size)
     }
 
+    /** True once a day is known to hold no similar photos; such days are hidden from the list. */
+    fun hasNoDuplicates(day: Day): Boolean = day.photos.size < 2 || daySets[day.date]?.isEmpty() == true
+
     fun openDay(day: Day, fromStart: Boolean = false) {
         currentDay = day
         undoEntry = null

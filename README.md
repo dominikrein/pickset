@@ -20,7 +20,7 @@ Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
 ## Funktionen
 
 - **Albenauswahl:** Beim ersten Start wählst du, welche Alben aussortiert werden (vorausgewählt: Kamera-Ordner unter `DCIM`). Änderbar über „Alben“ in der Tagesübersicht.
-- **Tage und Kollektionen:** Fotos werden nach Aufnahmetag sortiert. Aufnahmen, die kurz nacheinander entstanden sind und sich ähneln, landen in derselben Kollektion. Einzelfotos ohne ähnliche Aufnahme werden übersprungen und bleiben erhalten. Jeder Tag zeigt Fortschritt und offene Kollektionen.
+- **Tage und Kollektionen:** Fotos werden nach Aufnahmetag sortiert. Aufnahmen, die kurz nacheinander entstanden sind und sich ähneln, landen in derselben Kollektion. Einzelfotos ohne ähnliche Aufnahme werden übersprungen und bleiben erhalten. Jeder Tag zeigt Fortschritt und offene Kollektionen; Tage ohne Dubletten erscheinen gar nicht erst.
 - **Synchroner Vergleichszoom:** Alle Fotos einer Kollektion zeigen immer denselben Zoom. Die Modi wählst du über Symbole:
   - *Gesicht:* jedes Foto zentriert auf die Gesichter, in der Minikarte lässt sich eine Person antippen
   - *Ganz:* komplettes Bild

@@ -109,9 +109,12 @@ fun DaysScreen(vm: AppViewModel, onMorePhotos: (() -> Unit)? = null) {
             vm.days.isEmpty() -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                 Text("Keine Fotos in den gewählten Alben", color = Muted)
             }
+            vm.days.all { vm.hasNoDuplicates(it) } -> Box(Modifier.fillMaxSize(), Alignment.Center) {
+                Text("Keine Dubletten gefunden", color = Muted)
+            }
             else -> {
                 val today = LocalDate.now()
-                val (recent, earlier) = vm.days.partition { it.date == today }
+                val (recent, earlier) = vm.days.filterNot { vm.hasNoDuplicates(it) }.partition { it.date == today }
                 LazyColumn(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
