@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.Color
 /** Accent and photo overlay colors, the same in light and dark mode. */
 val Coral = Color(0xFFF07B63)
 val Amber = Color(0xFFF5C26B)
+
+/** Marks rejected photos. */
+val Reject = Color(0xFFE5484D)
 val OverlayDark = Color(0xD11E1A18)
 
 /** Theme-dependent surface and text colors. */

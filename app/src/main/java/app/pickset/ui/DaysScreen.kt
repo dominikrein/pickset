@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -71,7 +72,7 @@ private fun albumsLabel(count: Int?) = when (count) {
 fun DaysScreen(vm: AppViewModel, onMorePhotos: (() -> Unit)? = null) {
     Column(Modifier.fillMaxSize()) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 16.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text("Pickset", fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
@@ -86,6 +87,9 @@ fun DaysScreen(vm: AppViewModel, onMorePhotos: (() -> Unit)? = null) {
                 Icon(PicksetIcons.Album, contentDescription = null, tint = Coral, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(albumsLabel(vm.albumFilter?.size), fontSize = 14.sp)
+            }
+            IconButton(onClick = vm::openSettings) {
+                Icon(PicksetIcons.Settings, contentDescription = "Einstellungen")
             }
         }
         if (onMorePhotos != null) {

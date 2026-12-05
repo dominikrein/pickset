@@ -125,6 +125,30 @@ object PicksetIcons {
         }
     }
 
+    /** Cross: marks a photo as rejected. */
+    val Cross: ImageVector = icon("Cross") {
+        stroke {
+            moveTo(6f, 6f); lineTo(18f, 18f)
+            moveTo(18f, 6f); lineTo(6f, 18f)
+        }
+    }
+
+    /** Settings: three sliders. */
+    val Settings: ImageVector = icon("Settings") {
+        stroke {
+            moveTo(3f, 6f); lineTo(12f, 6f); moveTo(18f, 6f); lineTo(21f, 6f)
+            moveTo(3f, 12f); lineTo(6f, 12f); moveTo(12f, 12f); lineTo(21f, 12f)
+            moveTo(3f, 18f); lineTo(12f, 18f); moveTo(18f, 18f); lineTo(21f, 18f)
+        }
+        for ((x, y) in listOf(15f to 6f, 9f to 12f, 15f to 18f)) {
+            stroke {
+                moveTo(x, y - 3f)
+                arcTo(3f, 3f, 0f, true, true, x - 0.01f, y - 3f)
+                close()
+            }
+        }
+    }
+
     /** Back arrow. */
     val Back: ImageVector = icon("Back") {
         stroke {

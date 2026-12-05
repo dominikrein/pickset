@@ -70,6 +70,7 @@ fun App(vm: AppViewModel = viewModel()) {
                     is Screen.Review -> SetScreen(vm)
                     is Screen.Summary -> SummaryScreen(vm, screen.day)
                     Screen.Albums -> AlbumsScreen(vm)
+                    Screen.Settings -> SettingsScreen(vm)
                 }
             }
         }

@@ -48,6 +48,7 @@ import app.pickset.ui.WarningBadge
 import app.pickset.ui.Onboarding
 import app.pickset.ui.PicksetTheme
 import app.pickset.ui.SetScreen
+import app.pickset.ui.SettingsScreen
 import app.pickset.ui.SummaryScreen
 import app.pickset.ui.ZoomMode
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -154,7 +155,7 @@ class ScreenshotTest {
 
     @Test
     fun setLight() {
-        vm.showDemoSet(tripDay, 0, setOf(trip[1].id), best = trip[1].id)
+        vm.showDemoSet(tripDay, 0, setOf(trip[0].id), best = trip[1].id)
         vm.zoomMode = ZoomMode.FACE
         vm.zoom = 2f
         capture("set_light", dark = false) { SetScreen(vm) }
@@ -162,7 +163,7 @@ class ScreenshotTest {
 
     @Test
     fun setFaceZoom() {
-        vm.showDemoSet(tripDay, 0, setOf(trip[1].id), best = trip[1].id)
+        vm.showDemoSet(tripDay, 0, setOf(trip[0].id, trip[3].id), best = trip[1].id)
         vm.zoomMode = ZoomMode.FACE
         vm.zoom = 3f
         capture("set_face") { SetScreen(vm) }
@@ -170,7 +171,7 @@ class ScreenshotTest {
 
     @Test
     fun setAreaZoom() {
-        vm.showDemoSet(tripDay, 0, setOf(trip[1].id, trip[4].id), best = trip[1].id)
+        vm.showDemoSet(tripDay, 0, setOf(trip[1].id, trip[4].id), best = trip[1].id, mode = PickMode.KEEP)
         vm.zoomMode = ZoomMode.AREA
         vm.zoom = 5f
         vm.center = Offset(0.63f, 0.47f)
@@ -183,6 +184,9 @@ class ScreenshotTest {
         vm.zoomMode = ZoomMode.FULL
         capture("set_full") { SetScreen(vm) }
     }
+
+    @Test
+    fun settings() = capture("settings") { SettingsScreen(vm) }
 
     @Test
     fun summary() {
@@ -198,7 +202,7 @@ class ScreenshotTest {
             PicksetIcons.Blurry to "Unscharf", PicksetIcons.Shaky to "Verwackelt", PicksetIcons.EyesClosed to "Augen zu",
             PicksetIcons.Tip to "Tipp", PicksetIcons.Check to "Auswahl", PicksetIcons.Back to "Zurück",
             PicksetIcons.Collection to "Kollektion", PicksetIcons.Photos to "Fotos", PicksetIcons.Lock to "Offline",
-            PicksetIcons.Album to "Album", PicksetIcons.Trash to "Papierkorb", PicksetIcons.Undo to "Rückgängig",
+            PicksetIcons.Album to "Album", PicksetIcons.Trash to "Papierkorb", PicksetIcons.Undo to "Rückgängig", PicksetIcons.Cross to "Aussortiert", PicksetIcons.Settings to "Einstellungen",
         )
         Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             Text("Icons", fontSize = 26.sp)

@@ -45,10 +45,14 @@ sealed interface Screen {
     data class Review(val day: Day) : Screen
     data class Summary(val day: Day) : Screen
     data object Albums : Screen
+    data object Settings : Screen
 }
 
 /** Progress of a day: sets in total and sets with undecided photos. */
 data class DayStats(val totalSets: Int, val openSets: Int)
+
+/** What tapping a photo means: mark it as bad (default) or as a keeper. */
+enum class PickMode { REJECT, KEEP }
 
 data class DaySummary(val picks: List<Photo>, val rejects: List<Photo>)
 
@@ -81,6 +85,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var loadingSets by mutableStateOf(false)
     var sets by mutableStateOf<List<List<Photo>>>(emptyList()); private set
     var setIndex by mutableIntStateOf(0); private set
+    /** Marked photos of the current set: rejects in [PickMode.REJECT], keepers in [PickMode.KEEP]. */
     var selection by mutableStateOf<Set<Long>>(emptySet()); private set
     var bestId by mutableStateOf<Long?>(null); private set
     val analyses = mutableStateMapOf<Long, PhotoAnalysis>()
@@ -112,6 +117,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         prefs.getStringSet(KEY_ALBUMS, null)?.mapNotNull { it.toLongOrNull() }?.toSet(),
     ); private set
     var albums by mutableStateOf<List<Album>>(emptyList()); private set
+
+    var pickMode by mutableStateOf(
+        if (prefs.getString(KEY_PICK_MODE, null) == PickMode.KEEP.name) PickMode.KEEP else PickMode.REJECT,
+    ); private set
     var loadingAlbums by mutableStateOf(false); private set
 
     private var currentDay: Day? = null
@@ -253,7 +262,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun startSet() {
         val set = sets.getOrNull(setIndex) ?: return
-        selection = set.filter { store.get(it.id) == Decision.PICK }.map { it.id }.toSet()
+        selection = set.filter { store.get(it.id) == markedDecision }.map { it.id }.toSet()
         bestId = null
         center = Offset(0.5f, 0.5f)
         faceTarget = null
@@ -267,6 +276,25 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private val markedDecision get() = if (pickMode == PickMode.REJECT) Decision.REJECT else Decision.PICK
+    private val unmarkedDecision get() = if (pickMode == PickMode.REJECT) Decision.PICK else Decision.REJECT
+
+    /** Saving the current set would keep none of its photos (asks for confirmation first). */
+    val rejectsWholeSet: Boolean
+        get() {
+            val set = sets.getOrNull(setIndex) ?: return false
+            return if (pickMode == PickMode.REJECT) set.all { it.id in selection } else selection.isEmpty()
+        }
+
+    fun choosePickMode(mode: PickMode) {
+        prefs.edit().putString(KEY_PICK_MODE, mode.name).apply()
+        pickMode = mode
+    }
+
+    fun openSettings() {
+        screen = Screen.Settings
+    }
+
     fun toggle(id: Long) {
         selection = if (id in selection) selection - id else selection + id
     }
@@ -275,7 +303,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val set = sets.getOrNull(setIndex) ?: return
         val day = currentDay ?: return
         undoEntry = UndoEntry(day.date, setIndex, set.associate { it.id to store.get(it.id) }, selection)
-        store.set(set.associate { it.id to if (it.id in selection) Decision.PICK else Decision.REJECT })
+        store.set(set.associate { it.id to if (it.id in selection) markedDecision else unmarkedDecision })
         storeVersion++
         advance()
     }
@@ -450,7 +478,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Opens a set of a demo day without running the analysis, used by the screenshot tests. */
     @VisibleForTesting
-    internal fun showDemoSet(day: Day, index: Int, selected: Set<Long>, best: Long?) {
+    internal fun showDemoSet(day: Day, index: Int, selected: Set<Long>, best: Long?, mode: PickMode = PickMode.REJECT) {
+        pickMode = mode
         currentDay = day
         sets = daySets[day.date].orEmpty()
         setIndex = index
@@ -477,5 +506,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     companion object {
         private const val TAG = "AppViewModel"
         private const val KEY_ALBUMS = "albums"
+        private const val KEY_PICK_MODE = "pick_mode"
     }
 }

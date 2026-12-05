@@ -169,9 +169,9 @@ private fun BigIcon(icon: ImageVector) {
 }
 
 @Composable
-private fun FeatureRow(icon: ImageVector, title: String, text: String) {
+private fun FeatureRow(icon: ImageVector, title: String, text: String, iconTint: Color = Coral) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-        Icon(icon, contentDescription = null, tint = Coral, modifier = Modifier.size(26.dp).padding(top = 2.dp))
+        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(26.dp).padding(top = 2.dp))
         Spacer(Modifier.width(16.dp))
         Column {
             Text(title, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
@@ -221,10 +221,17 @@ private fun HowStep() {
         "Symbole am Vorschaubild zeigen, wenn ein Foto unscharf oder verwackelt ist oder jemand die Augen zu hat.",
     )
     FeatureRow(
-        PicksetIcons.Check,
-        "Behalten oder aufräumen",
-        "Antippen wählt aus, was bleibt. Den Rest verschiebst du am Ende in den Papierkorb, " +
-            "immer mit Bestätigung durch Android. Dort lässt er sich 30 Tage lang wiederherstellen.",
+        PicksetIcons.Cross,
+        "Schlechte antippen",
+        "Tippe auf Fotos, die weg können: Sie bekommen ein rotes X. Alles ohne X bleibt. " +
+            "Lieber die besten antippen? Das lässt sich in den Einstellungen umstellen.",
+        iconTint = Reject,
+    )
+    FeatureRow(
+        PicksetIcons.Trash,
+        "Aufräumen",
+        "Aussortierte verschiebst du am Ende in den Papierkorb, immer mit Bestätigung durch Android. " +
+            "Dort lassen sie sich 30 Tage lang wiederherstellen.",
     )
 }
 

@@ -1,5 +1,7 @@
 package app.pickset.ui
 
+import app.pickset.PickMode
+import androidx.compose.material3.AlertDialog
 import android.graphics.RectF
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +84,7 @@ fun SetScreen(vm: AppViewModel) {
         PreparingView(preparing ?: 0f, vm::backToDays)
         return
     }
+    var confirmAll by remember(vm.setIndex) { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
         TopBar(
             title = "Kollektion ${vm.setIndex + 1}",
@@ -119,7 +122,8 @@ fun SetScreen(vm: AppViewModel) {
                         photo = photo,
                         analysis = analysis,
                         warnings = analysis?.let { warningsFor(it, maxSharpness) }.orEmpty(),
-                        selected = photo.id in vm.selection,
+                        marked = photo.id in vm.selection,
+                        rejectMode = vm.pickMode == PickMode.REJECT,
                         best = photo.id == vm.bestId,
                         mode = vm.zoomMode,
                         zoom = vm.zoom,
@@ -140,16 +144,40 @@ fun SetScreen(vm: AppViewModel) {
             OutlinedButton(onClick = vm::skipSet, modifier = Modifier.weight(1f).height(56.dp)) {
                 Text("Überspringen", fontSize = 16.sp, color = TextPrimary)
             }
-            if (vm.selection.isEmpty()) {
-                OutlinedButton(onClick = vm::nextSet, modifier = Modifier.weight(1.4f).height(56.dp)) {
-                    Text("Keine behalten", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+            val save = { if (vm.rejectsWholeSet) confirmAll = true else vm.nextSet() }
+            val label = when {
+                vm.rejectsWholeSet -> "Keine behalten"
+                vm.pickMode == PickMode.REJECT && vm.selection.isEmpty() -> "Alle behalten · Weiter"
+                vm.pickMode == PickMode.REJECT -> "${vm.selection.size} aussortieren · Weiter"
+                else -> "${vm.selection.size} behalten · Weiter"
+            }
+            if (vm.rejectsWholeSet) {
+                OutlinedButton(onClick = save, modifier = Modifier.weight(1.4f).height(56.dp)) {
+                    Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = TextPrimary)
                 }
             } else {
-                Button(onClick = vm::nextSet, modifier = Modifier.weight(1.4f).height(56.dp)) {
-                    Text("${vm.selection.size} ausgewählt · Weiter", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Button(onClick = save, modifier = Modifier.weight(1.4f).height(56.dp)) {
+                    Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
+    }
+    if (confirmAll) {
+        AlertDialog(
+            onDismissRequest = { confirmAll = false },
+            title = { Text("Alle ${set.size} Fotos aussortieren?") },
+            text = { Text("Aus dieser Kollektion bleibt dann kein Foto übrig.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmAll = false
+                    vm.nextSet()
+                }) { Text("Aussortieren", color = Reject) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmAll = false }) { Text("Abbrechen") }
+            },
+            containerColor = Panel,
+        )
     }
 }
 
@@ -180,7 +208,7 @@ private class TileState(
 )
 
 /**
- * One photo of a set. Tap toggles selection, double tap focuses all tiles on that spot,
+ * One photo of a set. Tap toggles the mark (reject or keep, depending on the mode), double tap focuses all tiles on that spot,
  * two fingers pan and pinch all tiles together. One-finger drags scroll the grid.
  */
 @Composable
@@ -188,7 +216,8 @@ private fun PhotoTile(
     photo: Photo,
     analysis: PhotoAnalysis?,
     warnings: List<Warning>,
-    selected: Boolean,
+    marked: Boolean,
+    rejectMode: Boolean,
     best: Boolean,
     mode: ZoomMode,
     zoom: Float,
@@ -239,7 +268,7 @@ private fun PhotoTile(
             .background(Track)
             .then(
                 when {
-                    selected -> Modifier.border(3.dp, Coral, shape)
+                    marked -> Modifier.border(3.dp, if (rejectMode) Reject else Coral, shape)
                     best -> Modifier.border(2.dp, Amber, shape)
                     else -> Modifier
                 },
@@ -303,7 +332,8 @@ private fun PhotoTile(
             )
             else -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), strokeWidth = 2.dp, color = Muted)
         }
-        SelectionMark(selected, Modifier.align(Alignment.TopEnd).padding(10.dp))
+        if (marked && rejectMode) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+        SelectionMark(marked, rejectMode, Modifier.align(Alignment.TopEnd).padding(10.dp))
         if (warnings.isNotEmpty()) {
             Row(
                 Modifier.align(Alignment.BottomStart).padding(6.dp),
@@ -357,18 +387,20 @@ fun WarningBadge(warning: Warning) {
 }
 
 @Composable
-private fun SelectionMark(selected: Boolean, modifier: Modifier) {
+private fun SelectionMark(selected: Boolean, rejectMode: Boolean, modifier: Modifier) {
     Box(
         modifier.size(30.dp)
             .clip(CircleShape)
             .then(
-                if (selected) Modifier.background(Coral)
+                if (selected) Modifier.background(if (rejectMode) Reject else Coral)
                 else Modifier.background(Color.Black.copy(alpha = 0.2f)).border(2.dp, Color.White, CircleShape),
             ),
         contentAlignment = Alignment.Center,
     ) {
-        if (selected) {
-            Icon(PicksetIcons.Check, contentDescription = "Ausgewählt", tint = Color.White, modifier = Modifier.size(20.dp))
+        if (selected && rejectMode) {
+            Icon(PicksetIcons.Cross, contentDescription = "Aussortiert", tint = Color.White, modifier = Modifier.size(20.dp))
+        } else if (selected) {
+            Icon(PicksetIcons.Check, contentDescription = "Behalten", tint = Color.White, modifier = Modifier.size(20.dp))
         }
     }
 }

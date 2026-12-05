@@ -7,12 +7,12 @@ Android-App, die dein Kameraalbum von Dubletten befreit: Ähnliche Fotos werden 
 <p>
   <img src="docs/screenshots/days.png" width="240" alt="Tagesliste">
   <img src="docs/screenshots/set_face.png" width="240" alt="Kollektion mit Gesichtszoom">
-  <img src="docs/screenshots/set_area.png" width="240" alt="Kollektion mit Bereichszoom">
+  <img src="docs/screenshots/set_area.png" width="240" alt="Kollektion mit Bereichszoom im Behalten-Modus">
 </p>
 <p>
   <img src="docs/screenshots/albums.png" width="240" alt="Albenauswahl">
   <img src="docs/screenshots/summary.png" width="240" alt="Zusammenfassung mit Papierkorb">
-  <img src="docs/screenshots/set_light.png" width="240" alt="Kollektion hell">
+  <img src="docs/screenshots/settings.png" width="240" alt="Einstellungen">
 </p>
 
 Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
@@ -30,7 +30,7 @@ Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
 - **Tipp:** Schärfe, offene Augen und Lächeln werden auf dem Gerät bewertet (ML Kit), das beste Foto bekommt einen goldenen Rahmen.
 - **Warnhinweise:** Symbole am Vorschaubild zeigen, wenn ein Foto unscharf oder verwackelt ist oder jemand die Augen zu hat.
 - **Scharfer Zoom:** Bei starker Vergrößerung wird der sichtbare Ausschnitt direkt aus dem Originalfoto geladen, damit sich Schärfe wirklich vergleichen lässt.
-- **Auswählen:** Antippen wählt aus, „Weiter“ speichert die Kollektion, „Überspringen“ lässt sie offen. Der Rückgängig-Pfeil oben rechts stellt die zuletzt gespeicherte Kollektion wieder her.
+- **Aussortieren:** Standardmäßig tippst du schlechte Fotos an, sie bekommen ein rotes X; alles ohne X bleibt. In den Einstellungen lässt sich auf „Behalten“ umstellen (die besten antippen, Haken). „Weiter“ speichert die Kollektion, würde dabei kein Foto übrig bleiben, fragt die App nach. „Überspringen“ lässt sie offen. Der Rückgängig-Pfeil oben rechts stellt die zuletzt gespeicherte Kollektion wieder her.
 - **Hell und Dunkel:** folgt automatisch der Systemeinstellung.
 - **Aufräumen:** Behaltene Fotos bleiben unverändert an ihrem Ort. Aussortierte verschiebt Pickset nach Bestätigung durch Android in den System-Papierkorb, wo sie sich 30 Tage lang wiederherstellen lassen.
 
@@ -63,7 +63,7 @@ Das Release-Build ist mit dem Debug-Schlüssel signiert, damit es sich direkt in
   - `analysis/`: Gesichtserkennung, Schärfe, Bild-Hash, Gruppierung in Kollektionen
   - `data/`: MediaStore-Zugriff (Fotos, Alben, Papierkorb), gespeicherte Entscheidungen
   - `image/`: Laden und Cachen der Bilder
-  - `ui/`: Compose-Oberfläche (Einführung, Alben, Tage, Kollektion mit Zoom-Panel, Zusammenfassung, eigene Icons)
+  - `ui/`: Compose-Oberfläche (Einführung, Alben, Einstellungen, Tage, Kollektion mit Zoom-Panel, Zusammenfassung, eigene Icons)
 - `app/src/test/`: Screenshot-Tests (Roborazzi) mit synthetischen Beispielbildern
 - `tools/make_demo_images.py`: erzeugt die Beispielbilder (gezeichnet, keine echten Personen)
 
