@@ -162,7 +162,9 @@ class ScreenshotTest {
     private fun photo(file: String, date: LocalDate, minute: Int, analyses: MutableMap<Long, PhotoAnalysis>): Photo {
         val id = nextId++
         val uri = Uri.parse("demo://photo/$id")
-        val full = BitmapFactory.decodeStream(resource(file))
+        // Downscaled so all demo photos fit into the bitmap cache at once.
+        val original = BitmapFactory.decodeStream(resource(file))
+        val full = Bitmap.createScaledBitmap(original, 800, 600, true)
         BitmapLoader.preload(uri, full, Bitmap.createScaledBitmap(full, 256, 192, true))
         val boxes = faces.optJSONArray(file)?.let { arr ->
             (0 until arr.length()).map { i ->

@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.pickset.AppViewModel
@@ -145,7 +146,7 @@ private fun DayCard(vm: AppViewModel, day: Day) {
         Thumbnail(day.photos.last(), Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)))
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(dayLabel(day.date), fontSize = 18.sp)
+            Text(dayLabel(day.date), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(10.dp))
             LinearProgressIndicator(
                 progress = {
@@ -157,17 +158,25 @@ private fun DayCard(vm: AppViewModel, day: Day) {
                 trackColor = Track,
                 strokeCap = StrokeCap.Round,
             )
-            Spacer(Modifier.height(10.dp))
-            Text(statusText(stats), color = if (done) Muted else Coral, fontSize = 15.sp)
-        }
-        Spacer(Modifier.width(12.dp))
-        Box(
-            Modifier.clip(RoundedCornerShape(50))
-                .background(Coral.copy(alpha = 0.16f))
-                .clickable { vm.openDay(day, fromStart = done) }
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-        ) {
-            Text(if (done) "Ansehen" else "Weiterpicken", color = Coral, fontSize = 15.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    statusText(stats),
+                    color = if (done) Muted else Coral,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    Modifier.clip(RoundedCornerShape(50))
+                        .background(Coral.copy(alpha = 0.16f))
+                        .clickable { vm.openDay(day, fromStart = done) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text(if (done) "Ansehen" else "Weiterpicken", color = Coral, fontSize = 14.sp)
+                }
+            }
         }
     }
 }

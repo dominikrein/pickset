@@ -1,6 +1,7 @@
 package app.pickset.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -86,6 +87,9 @@ fun PicksetTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () 
         )
     }
     CompositionLocalProvider(LocalPicksetColors provides colors) {
-        MaterialTheme(colorScheme = scheme, content = content)
+        MaterialTheme(colorScheme = scheme) {
+            // Text without an explicit color follows the theme everywhere, not only inside Surface/Scaffold.
+            CompositionLocalProvider(LocalContentColor provides colors.text, content = content)
+        }
     }
 }
