@@ -399,11 +399,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Camera folders are a sensible default when nothing was chosen yet. */
-    fun defaultAlbums(list: List<Album>): Set<Long> {
-        val camera = list.filter { it.path.startsWith("DCIM/", ignoreCase = true) }.map { it.id }.toSet()
-        return camera.ifEmpty { list.map { it.id }.toSet() }
-    }
+    /** Only the camera folder (DCIM/Camera) is preselected; without one nothing is. */
+    fun defaultAlbums(list: List<Album>): Set<Long> =
+        list.filter { it.path.trimEnd('/').equals("DCIM/Camera", ignoreCase = true) }.map { it.id }.toSet()
 
     fun setAlbums(ids: Set<Long>) {
         prefs.edit().putStringSet(KEY_ALBUMS, ids.map { it.toString() }.toSet()).apply()
