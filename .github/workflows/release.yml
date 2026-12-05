@@ -1,0 +1,70 @@
+name: Release
+
+# Builds the signed App Bundle (for Google Play) and APK. Runs on version tags (v0.2.0) or manually.
+# Needs the repository secrets PICKSET_KEYSTORE_BASE64, PICKSET_KEYSTORE_PASSWORD,
+# PICKSET_KEY_ALIAS and PICKSET_KEY_PASSWORD (see docs/release.md).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version name, e.g. 0.2.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Restore upload key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PICKSET_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret PICKSET_KEYSTORE_BASE64 is missing, see docs/release.md"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Build bundle and APK
+        env:
+          PICKSET_KEYSTORE: ${{ runner.temp }}/upload.jks
+          PICKSET_KEYSTORE_PASSWORD: ${{ secrets.PICKSET_KEYSTORE_PASSWORD }}
+          PICKSET_KEY_ALIAS: ${{ secrets.PICKSET_KEY_ALIAS }}
+          PICKSET_KEY_PASSWORD: ${{ secrets.PICKSET_KEY_PASSWORD }}
+          # The run number only grows, as Google Play requires for every upload.
+          PICKSET_VERSION_CODE: ${{ github.run_number }}
+          PICKSET_VERSION_NAME: ${{ github.event.inputs.version_name || github.ref_name }}
+        run: |
+          export PICKSET_VERSION_NAME="${PICKSET_VERSION_NAME#v}"
+          ./gradlew bundleRelease assembleRelease --stacktrace
+          mkdir -p out
+          cp app/build/outputs/bundle/release/app-release.aab "out/pickset-$PICKSET_VERSION_NAME.aab"
+          cp app/build/outputs/apk/release/app-release.apk "out/pickset-$PICKSET_VERSION_NAME.apk"
+
+      - name: Remove upload key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: release
+          path: out/
+
+      - name: GitHub release with the APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/*.apk --title "Pickset ${GITHUB_REF_NAME#v}" --generate-notes

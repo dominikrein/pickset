@@ -9,14 +9,15 @@ plugins {
 
 android {
     namespace = "app.pickset"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "app.pickset"
         minSdk = 30
-        targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        targetSdk = 36
+        // CI passes a growing number for store uploads; local builds use 1.
+        versionCode = (System.getenv("PICKSET_VERSION_CODE") ?: "1").toInt()
+        versionName = System.getenv("PICKSET_VERSION_NAME") ?: "0.1.0"
 
         // Modern phones only; keeps the APK small (ML Kit ships large native libraries).
         ndk {
@@ -24,11 +25,24 @@ android {
         }
     }
 
+    // Upload key from environment variables (never committed). Without them the debug key is used,
+    // so local release builds stay installable.
+    val keystore = System.getenv("PICKSET_KEYSTORE")?.let { file(it) }?.takeIf { it.exists() }
+    signingConfigs {
+        if (keystore != null) {
+            create("upload") {
+                storeFile = keystore
+                storePassword = System.getenv("PICKSET_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PICKSET_KEY_ALIAS")
+                keyPassword = System.getenv("PICKSET_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Debug key so the release APK can be installed directly; use your own key for distribution.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
         }
     }
 

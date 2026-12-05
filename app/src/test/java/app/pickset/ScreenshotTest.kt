@@ -69,7 +69,10 @@ import java.time.ZoneId
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35], qualifiers = "w400dp-h860dp-xxhdpi")
-class ScreenshotTest {
+open class ScreenshotTest {
+
+    /** Output folder, relative to the app module. */
+    protected open val outDir = "../docs/screenshots"
 
     @get:Rule
     val compose = createAndroidComposeRule<ComponentActivity>()
@@ -234,7 +237,7 @@ class ScreenshotTest {
             }
         }
         compose.waitForIdle()
-        compose.onRoot().captureRoboImage("../docs/screenshots/$name.png")
+        compose.onRoot().captureRoboImage("$outDir/$name.png")
     }
 
     private fun photo(file: String, date: LocalDate, minute: Int, analyses: MutableMap<Long, PhotoAnalysis>): Photo {

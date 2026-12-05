@@ -46,7 +46,7 @@ Voraussetzung: Android 11 oder neuer, 64-Bit-ARM-Gerät (praktisch alle aktuelle
 
 ## Bauen
 
-Benötigt JDK 17+ und das Android SDK (Platform 35).
+Benötigt JDK 17+ und das Android SDK (Platform 36).
 
 ```bash
 echo "sdk.dir=$HOME/Android/Sdk" > local.properties   # Pfad zu deinem SDK
@@ -54,7 +54,11 @@ echo "sdk.dir=$HOME/Android/Sdk" > local.properties   # Pfad zu deinem SDK
 # APK: app/build/outputs/apk/release/app-release.apk
 ```
 
-Das Release-Build ist mit dem Debug-Schlüssel signiert, damit es sich direkt installieren lässt. Für eine Veröffentlichung eigenen Schlüssel in `app/build.gradle.kts` eintragen.
+Ohne eigenen Schlüssel wird das Release-Build mit dem Debug-Schlüssel signiert, damit es sich direkt installieren lässt. Mit den Umgebungsvariablen `PICKSET_KEYSTORE`, `PICKSET_KEYSTORE_PASSWORD`, `PICKSET_KEY_ALIAS` und `PICKSET_KEY_PASSWORD` wird mit dem eigenen Upload-Schlüssel signiert (`./gradlew bundleRelease` für Google Play).
+
+## Veröffentlichen
+
+Der Workflow **Release** baut bei jedem Tag `v*` das signierte App Bundle und die APK. Schlüssel, Secrets und die Schritte in der Play Console: [docs/release.md](docs/release.md). Store-Texte und -Grafiken: [docs/store/](docs/store/listing.md). Datenschutzerklärung: [docs/privacy.md](docs/privacy.md).
 
 ## Projektstruktur
 
@@ -64,18 +68,19 @@ Das Release-Build ist mit dem Debug-Schlüssel signiert, damit es sich direkt in
   - `data/`: MediaStore-Zugriff (Fotos, Alben, Papierkorb), gespeicherte Entscheidungen
   - `image/`: Laden und Cachen der Bilder
   - `ui/`: Compose-Oberfläche (Einführung, Alben, Einstellungen, Tage, Kollektion mit Zoom-Panel, Zusammenfassung, eigene Icons)
-- `app/src/test/`: Screenshot-Tests (Roborazzi) mit synthetischen Beispielbildern
+- `app/src/test/`: Screenshot-Tests (Roborazzi) mit synthetischen Beispielbildern, auch für die Store-Grafiken
+- `.github/workflows/`: Screenshots rendern, Release bauen
 - `tools/make_demo_images.py`: erzeugt die Beispielbilder (gezeichnet, keine echten Personen)
 
 ## Screenshots neu erzeugen
 
-Auf GitHub: unter „Actions“ den Workflow **Screenshots** manuell starten. Er rendert die Bilder und committet sie nach `docs/screenshots/`.
+Auf GitHub: unter „Actions“ den Workflow **Screenshots** manuell starten. Er rendert die Bilder und committet sie nach `docs/screenshots/`, die Store-Grafiken (Icon, Titelbild, Screenshots im Format 9:16) nach `docs/store/`.
 
 Lokal (JDK 21):
 
 ```bash
 python3 tools/make_demo_images.py      # nur nötig, wenn sich die Beispielbilder ändern sollen
-./gradlew recordRoborazziDebug         # schreibt nach docs/screenshots/
+./gradlew recordRoborazziDebug         # schreibt nach docs/screenshots/ und docs/store/
 ```
 
 ## Lizenz

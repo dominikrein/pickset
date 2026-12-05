@@ -1,6 +1,6 @@
 name: Screenshots
 
-# Renders the README screenshots (Roborazzi, no device needed) and commits them to docs/screenshots.
+# Renders the README screenshots and the Play Store graphics (Roborazzi, no device needed) and commits them.
 on:
   workflow_dispatch:
 
@@ -27,13 +27,15 @@ jobs:
       - uses: actions/upload-artifact@v5
         with:
           name: screenshots
-          path: docs/screenshots/
+          path: |
+            docs/screenshots/
+            docs/store/
 
       - name: Commit screenshots
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots
+          git add docs/screenshots docs/store
           if git diff --cached --quiet; then
             echo "Screenshots unchanged"
           else
