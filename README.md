@@ -2,6 +2,21 @@
 
 Android-App, die ähnliche Fotos deiner Galerie zu Sets gruppiert und sie nebeneinander mit synchronem Zoom vergleicht, damit du schnell die besten behältst. Kostenlos, Open Source und komplett offline: Die App hat keine Internet-Berechtigung, alle Fotos bleiben auf dem Gerät.
 
+## Screenshots
+
+<p>
+  <img src="docs/screenshots/days.png" width="240" alt="Tagesliste">
+  <img src="docs/screenshots/set_face.png" width="240" alt="Set mit Gesichtszoom">
+  <img src="docs/screenshots/set_area.png" width="240" alt="Set mit Bereichszoom">
+</p>
+<p>
+  <img src="docs/screenshots/onboarding.png" width="240" alt="Einführung">
+  <img src="docs/screenshots/days_light.png" width="240" alt="Tagesliste hell">
+  <img src="docs/screenshots/set_light.png" width="240" alt="Set hell">
+</p>
+
+Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
+
 ## Funktionen
 
 - **Tage und Sets:** Fotos werden nach Aufnahmetag sortiert. Aufnahmen, die kurz nacheinander entstanden sind und sich ähneln, landen im selben Set; Einzelfotos bilden ein eigenes Set. Jeder Tag zeigt Fortschritt und offene Sets.
@@ -52,6 +67,10 @@ Das Release-Build ist mit dem Debug-Schlüssel signiert, damit es sich direkt in
 - `tools/make_demo_images.py`: erzeugt die Beispielbilder (gezeichnet, keine echten Personen)
 
 ## Screenshots neu erzeugen
+
+Auf GitHub: unter „Actions“ den Workflow **Screenshots** manuell starten. Er rendert die Bilder und committet sie nach `docs/screenshots/`.
+
+Lokal (JDK 21):
 
 ```bash
 python3 tools/make_demo_images.py      # nur nötig, wenn sich die Beispielbilder ändern sollen
