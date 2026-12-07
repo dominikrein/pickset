@@ -1,0 +1,4 @@
+<resources>
+    <!-- Grey launcher icon so the debug build is easy to tell apart. -->
+    <color name="icon_bg">#6E6763</color>
+</resources>

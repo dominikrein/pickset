@@ -1,0 +1,7 @@
+<resources>
+    <color name="bg">#FBF6F1</color>
+    <color name="icon_bg">#F07B63</color>
+    <style name="Theme.Twinpic" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+    </style>
+</resources>
