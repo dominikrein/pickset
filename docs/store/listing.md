@@ -21,7 +21,8 @@ So funktioniert's
 • Alle Fotos einer Kollektion zeigen denselben Zoom: auf die Gesichter, das ganze Bild oder eine beliebige Stelle, mit 2×, 3× oder 5×. So siehst du sofort, wo die Augen offen sind und was scharf ist.
 • Schlechte Fotos antippen, sie bekommen ein rotes X. Alles andere bleibt. Lieber die besten antippen? Lässt sich in den Einstellungen umstellen.
 • Warnsymbole zeigen unscharfe und verwackelte Fotos sowie geschlossene Augen. Das vermutlich beste Foto bekommt einen goldenen Rahmen.
-• Aussortierte Fotos verschiebst du am Ende in den Papierkorb, immer mit Bestätigung durch Android. Dort lassen sie sich 30 Tage lang wiederherstellen.
+• Lange drücken öffnet ein Foto im Vollbild: durch die Kollektion wischen, zoomen und entscheiden.
+• Aussortierte Fotos verschiebst du am Ende in den Papierkorb, immer mit Bestätigung durch Android. Dort lassen sie sich 30 Tage lang wiederherstellen. Twinpic zeigt dir, wie viel Speicher du freigegeben hast.
 
 Privat und offline
 • Keine Internet-Berechtigung: Deine Fotos verlassen nie das Gerät.
@@ -56,7 +57,8 @@ How it works
 • All photos of a collection show the same zoom: on the faces, the whole photo or any area, at 2×, 3× or 5×. You instantly see where eyes are open and what is sharp.
 • Tap bad photos, they get a red X. Everything else stays. Prefer tapping the best ones? Switch it in the settings.
 • Warning icons show blurry and shaky photos and closed eyes. The likely best photo gets a golden frame.
-• At the end you move rejected photos to the trash, always confirmed by Android. They can be restored for 30 days.
+• Long press opens a photo full screen: swipe through the collection, zoom in and decide.
+• At the end you move rejected photos to the trash, always confirmed by Android. They can be restored for 30 days. Twinpic shows how much storage you freed.
 
 Private and offline
 • No internet permission: your photos never leave your device.
