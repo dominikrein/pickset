@@ -72,9 +72,9 @@ fun ZoomPanel(vm: AppViewModel, set: List<Photo>) {
                     ) { vm.zoomMode = ZoomMode.entries[it] }
                     Segmented(
                         items = ZOOM_LEVELS.map { Segment("${it.roundToInt()}×") },
-                        selected = ZOOM_LEVELS.indexOfFirst { abs(it - vm.zoom) < 0.05f },
-                        enabled = vm.zoomMode != ZoomMode.FULL,
-                    ) { vm.zoom = ZOOM_LEVELS[it] }
+                        // Whole photo has no zoom; tapping a step there switches to area mode.
+                        selected = if (vm.zoomMode == ZoomMode.FULL) -1 else ZOOM_LEVELS.indexOfFirst { abs(it - vm.zoom) < 0.05f },
+                    ) { vm.chooseZoom(ZOOM_LEVELS[it]) }
                 }
             }
             if (vm.minimapRight) {

@@ -25,7 +25,7 @@ Die Bilder sind gezeichnete Beispielfotos ohne echte Personen.
   - *Gesicht:* jedes Foto zentriert auf die Gesichter, in der Minikarte lässt sich eine Person antippen
   - *Ganz:* komplettes Bild
   - *Bereich:* dieselbe Bildstelle in allen Fotos
-  - Zoomstufen 2×, 3×, 5×; den Ausschnitt wählst du in der Minikarte unten links (in den Einstellungen auf rechts umstellbar)
+  - Zoomstufen 2×, 3×, 5× (aus „Ganzes Bild“ heraus wechselt ein Tipp auf eine Stufe automatisch zu „Bereich“); den Ausschnitt wählst du in der Minikarte unten links (in den Einstellungen auf rechts umstellbar)
   - Mit zwei Fingern in der Minikarte ziehst du den Rahmen direkt größer oder kleiner, für jede Zoomstufe zwischen 1× und 8× (dann ist keine der festen Stufen markiert; Antippen einer Stufe springt zurück)
   - Doppeltippen auf ein Foto zoomt alle auf diese Stelle, zwei Finger verschieben und zoomen alle gemeinsam
 - **Vollbild:** Lange auf ein Foto drücken öffnet es im Vollbild. Dort wischst du durch die Kollektion, zoomst mit zwei Fingern oder Doppeltippen und markierst das Foto mit dem großen Button unten. Antippen der Vorschau markiert überall auf dem Bild, nicht nur auf dem Kreis.

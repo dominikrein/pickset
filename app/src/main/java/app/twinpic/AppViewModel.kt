@@ -434,6 +434,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         zoom = (zoom * zoomChange).coerceIn(1f, 8f)
     }
 
+    /** A fixed zoom step; from the whole photo it switches to area mode around the current center. */
+    fun chooseZoom(level: Float) {
+        if (zoomMode == ZoomMode.FULL) zoomMode = ZoomMode.AREA
+        zoom = level
+    }
+
     /** Double tap on a tile: focus all tiles on that point. */
     fun focusAt(point: Offset) {
         zoomMode = ZoomMode.AREA

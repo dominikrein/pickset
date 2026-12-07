@@ -100,6 +100,14 @@ class DecisionTest {
     }
 
     @Test
+    fun zoomStepFromWholePhotoSwitchesToArea() {
+        vm.zoomMode = app.twinpic.ui.ZoomMode.FULL
+        vm.chooseZoom(3f)
+        assertEquals(app.twinpic.ui.ZoomMode.AREA, vm.zoomMode)
+        assertEquals(3f, vm.zoom)
+    }
+
+    @Test
     fun daysWithoutDuplicatesAreHidden() {
         assertTrue(vm.hasNoDuplicates(Day(date.minusDays(1), listOf(single))))
         assertFalse(vm.hasNoDuplicates(day))
