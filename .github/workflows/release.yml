@@ -53,6 +53,8 @@ jobs:
           mkdir -p out
           cp app/build/outputs/bundle/release/app-release.aab "out/twinpic-$TWINPIC_VERSION_NAME.aab"
           cp app/build/outputs/apk/release/app-release.apk "out/twinpic-$TWINPIC_VERSION_NAME.apk"
+          # Translates obfuscated stack traces from shared crash reports (retrace).
+          cp app/build/outputs/mapping/release/mapping.txt "out/twinpic-$TWINPIC_VERSION_NAME-mapping.txt"
 
       - name: Remove upload key
         if: always()

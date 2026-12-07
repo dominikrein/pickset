@@ -66,6 +66,7 @@ Ohne eigenen Schlüssel wird das Release-Build mit dem Debug-Schlüssel signiert
 
 - **Tests:** `./gradlew testDebugUnitTest` prüft Gruppierung, Warnhinweise, Zoom-Berechnung und das Speichern der Entscheidungen in beiden Modi. Der Workflow **Tests** führt sie bei jedem Push aus (JDK 21 wegen Robolectric).
 - **Debug-Version:** `./gradlew assembleDebug` baut „Twinpic Debug“ mit grauem Icon und eigener App-ID, installierbar neben der normalen App. Sie meldet langsame Zugriffe auf dem Hauptthread im Log (`adb logcat`).
+- **Verschleierung (R8):** Release-Builds sind mit R8 verkleinert und verschleiert. Die Zuordnungsdatei steckt im App Bundle, die Play Console zeigt Abstürze damit lesbar an. Für geteilte Fehlerberichte liegt sie beim Release-Workflow als `twinpic-<version>-mapping.txt`; lesbar machen mit `retrace mapping.txt bericht.txt` aus den Android-SDK-Kommandozeilentools.
 - **Fehlerberichte:** Stürzt die App ab, speichert sie den Fehler lokal und bietet beim nächsten Start an, ihn über das Teilen-Menü zu senden (Mail, Messenger). Ohne Zustimmung verlässt nichts das Gerät, die App braucht dafür keine Internet-Berechtigung. Bei Installationen aus dem Play Store kommen Abstürze außerdem über Android Vitals in die Play Console.
 
 ## Veröffentlichen
