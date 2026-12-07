@@ -47,7 +47,7 @@
     <string name="how_collections_title">Kollektionen pro Tag</string>
     <string name="how_collections_text">Fotos, die kurz nacheinander entstanden sind und sich ähneln, landen in einer Kollektion.</string>
     <string name="how_zoom_title">Vergleichszoom</string>
-    <string name="how_zoom_text">Alle Fotos einer Kollektion zeigen denselben Ausschnitt. Den wählst du in der Minikarte unten: Gesicht, ganzes Bild oder ein Bereich, mit 2×, 3× oder 5×. Mit zwei Fingern ziehst du den Rahmen frei auf.</string>
+    <string name="how_zoom_text">Alle Fotos einer Kollektion zeigen denselben Ausschnitt. Den wählst du in der Minikarte unten: Gesicht, ganzes Bild oder ein Bereich, mit 2×, 3× oder 5×. Mit zwei Fingern zoomst du stufenlos.</string>
     <string name="how_tip_text">Das schärfste Foto mit offenen Augen bekommt einen goldenen Rahmen.</string>
     <string name="how_warnings_title">Warnhinweise</string>
     <string name="how_warnings_text">Symbole am Vorschaubild zeigen, wenn ein Foto unscharf oder verwackelt ist oder jemand die Augen zu hat.</string>

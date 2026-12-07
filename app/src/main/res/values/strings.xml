@@ -49,7 +49,7 @@
     <string name="how_collections_title">Collections per day</string>
     <string name="how_collections_text">Photos taken shortly after one another that look alike end up in one collection.</string>
     <string name="how_zoom_title">Comparison zoom</string>
-    <string name="how_zoom_text">All photos of a collection show the same crop. You choose it in the minimap at the bottom: face, whole photo or an area, at 2×, 3× or 5×. Use two fingers to resize the frame freely.</string>
+    <string name="how_zoom_text">All photos of a collection show the same crop. You choose it in the minimap at the bottom: face, whole photo or an area, at 2×, 3× or 5×. Use two fingers to zoom freely.</string>
     <string name="how_tip_text">The sharpest photo with open eyes gets a golden frame.</string>
     <string name="how_warnings_title">Warnings</string>
     <string name="how_warnings_text">Icons on the preview show when a photo is blurry or shaky or someone has their eyes closed.</string>

@@ -460,15 +460,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Pinch on the minimap resizes the frame directly: spreading the fingers makes the frame larger
-     * (less zoom), pinching makes it smaller (more zoom). Any zoom between 1x and 8x.
+     * Pinch on the minimap zooms the tiles like a photo viewer: spreading the fingers zooms in
+     * (the frame gets smaller), pinching zooms out. Any zoom between 1x and 8x.
      */
     fun minimapPinch(centroid: Offset, zoomChange: Float) {
         if (zoomMode == ZoomMode.FULL) {
             zoomMode = ZoomMode.AREA
             zoom = 1f
         }
-        zoom = (zoom / zoomChange).coerceIn(1f, 8f)
+        zoom = (zoom * zoomChange).coerceIn(1f, 8f)
         if (zoomMode == ZoomMode.AREA) center = centroid
     }
 
